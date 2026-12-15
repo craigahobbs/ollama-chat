@@ -11,7 +11,7 @@ client-rendered front-end. The browser loads `index.html`, which boots MarkdownU
 
 ## python-build
 
-This is a [python-build](https://github.com/craigahobbs/python-build#readme) package. Read the python-build skill before running tests, lint, coverage, or changing the Makefile: [`../python-build/SKILL.md`](../python-build/SKILL.md) if that file exists, otherwise [https://raw.githubusercontent.com/craigahobbs/python-build/main/SKILL.md](https://raw.githubusercontent.com/craigahobbs/python-build/main/SKILL.md).
+This is a [python-build](https://github.com/craigahobbs/python-build#readme) package. Read the python-build skill before running tests, lint, or coverage, changing the Makefile, adding or upgrading a dependency, optimizing or simplifying code, or preparing a release: [`../python-build/SKILL.md`](../python-build/SKILL.md) if that file exists, otherwise [https://raw.githubusercontent.com/craigahobbs/python-build/main/SKILL.md](https://raw.githubusercontent.com/craigahobbs/python-build/main/SKILL.md).
 
 Local Makefile overrides:
 
@@ -31,6 +31,13 @@ Package-specific targets:
 - `make run ARGS='...'` — start the app from the default venv
 
 Tests require `bare-script`; the back-end never contacts a real Ollama server in tests — `urllib3` is mocked.
+
+## Responsible Maintenance
+
+This project follows [Responsible Maintenance](https://craigahobbs.github.io/responsible-maintenance/):
+100% unit test coverage, minimal total dependencies, pedantic static analysis, and no unused code.
+The python-build skill says how each is carried out here. After a meaningful code change, run its
+profile-guided optimization loop and then its simplification loop.
 
 ## Back-end architecture (`src/ollama_chat/`)
 
