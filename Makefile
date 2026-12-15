@@ -23,6 +23,10 @@ GHPAGES_SRC := build/doc/
 include Makefile.base
 
 
+# The maintainer's own packages are exempt from the minimum release age
+RELEASE_AGE_EXCLUDE := bare-script chisel schema-markdown
+
+
 # Development dependencies
 TESTS_REQUIRE := bare-script
 
