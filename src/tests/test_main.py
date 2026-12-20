@@ -68,13 +68,7 @@ class TestMain(unittest.TestCase):
             self.assertListEqual(start_response_calls, [('200 OK', [('Content-Type', 'application/json')])])
             self.assertDictEqual(response, {'conversations': [], 'templates': []})
 
-            self.assertEqual(
-                stdout.getvalue(),
-                '''\
-ollama-chat: Serving at http://127.0.0.1:8080/ ...
-ollama-chat: 200 GET /getConversations\x20
-'''
-            )
+            self.assertEqual(stdout.getvalue(), '')
             self.assertEqual(stderr.getvalue(), '')
 
 
@@ -114,13 +108,7 @@ ollama-chat: 200 GET /getConversations\x20
             self.assertListEqual(start_response_calls, [('200 OK', [('Content-Type', 'application/json')])])
             self.assertDictEqual(response, {'model': 'llm', 'conversations': [], 'templates': []})
 
-            self.assertEqual(
-                stdout.getvalue(),
-                '''\
-ollama-chat: Serving at http://127.0.0.1:8080/ ...
-ollama-chat: 200 GET /getConversations\x20
-'''
-            )
+            self.assertEqual(stdout.getvalue(), '')
             self.assertEqual(stderr.getvalue(), '')
 
 
@@ -155,13 +143,7 @@ ollama-chat: 200 GET /getConversations\x20
             self.assertListEqual(start_response_calls, [('200 OK', [('Content-Type', 'application/json')])])
             self.assertDictEqual(response, {'conversations': [], 'templates': []})
 
-            self.assertEqual(
-                stdout.getvalue(),
-                '''\
-ollama-chat: Serving at http://127.0.0.1:8080/ ...
-ollama-chat: 200 GET /getConversations\x20
-'''
-            )
+            self.assertEqual(stdout.getvalue(), '')
             self.assertEqual(stderr.getvalue(), '')
 
 
@@ -199,13 +181,7 @@ ollama-chat: 200 GET /getConversations\x20
             self.assertListEqual(start_response_calls, [('200 OK', [('Content-Type', 'application/json')])])
             self.assertDictEqual(response, {'model': 'llm', 'conversations': [], 'templates': []})
 
-            self.assertEqual(
-                stdout.getvalue(),
-                '''\
-ollama-chat: Serving at http://127.0.0.1:8080/ ...
-ollama-chat: 200 GET /getConversations\x20
-'''
-            )
+            self.assertEqual(stdout.getvalue(), '')
             self.assertEqual(stderr.getvalue(), '')
 
 
@@ -242,6 +218,41 @@ ollama-chat: 200 GET /getConversations\x20
 
             self.assertListEqual(start_response_calls, [('200 OK', [('Content-Type', 'application/json')])])
             self.assertDictEqual(response, {'model': 'llm', 'conversations': [], 'templates': []})
+
+            self.assertEqual(stdout.getvalue(), '')
+            self.assertEqual(stderr.getvalue(), '')
+
+
+    def test_main_access_log(self):
+        with create_test_files([]) as temp_dir, \
+             unittest.mock.patch('threading.Thread') as mock_thread, \
+             unittest.mock.patch('webbrowser.open') as mock_open, \
+             unittest.mock.patch('waitress.serve') as mock_serve, \
+             unittest.mock.patch('sys.stdout', StringIO()) as stdout, \
+             unittest.mock.patch('sys.stderr', StringIO()) as stderr:
+
+            main(['-a', '-c', temp_dir])
+
+            mock_thread.assert_called_once_with(target=mock_open, args=('http://127.0.0.1:8080/',))
+            thread_instance = mock_thread.return_value
+            self.assertTrue(thread_instance.daemon)
+            thread_instance.start.assert_called_once_with()
+            thread_instance.join.assert_not_called()
+
+            mock_serve.assert_called_once()
+            serve_args, serve_kwargs = mock_serve.call_args
+            application_wrap = serve_args[0]
+            self.assertTrue(callable(application_wrap))
+            self.assertDictEqual(serve_kwargs, {'port': 8080})
+
+            start_response_calls = []
+            def start_response(status, response_headers):
+                start_response_calls.append((status, response_headers))
+            environ = chisel.Context.create_environ('GET', '/getConversations')
+            response = json.loads(application_wrap(environ, start_response)[0].decode('utf-8'))
+
+            self.assertListEqual(start_response_calls, [('200 OK', [('Content-Type', 'application/json')])])
+            self.assertDictEqual(response, {'conversations': [], 'templates': []})
 
             self.assertEqual(
                 stdout.getvalue(),
@@ -326,7 +337,7 @@ ollama-chat: 200 GET /getConversations\x20
             self.assertTrue(callable(serve_args[0]))
             self.assertDictEqual(serve_kwargs, {'port': 8080})
 
-            self.assertEqual(stdout.getvalue(), 'ollama-chat: Serving at http://127.0.0.1:8080/ ...\n')
+            self.assertEqual(stdout.getvalue(), '')
             self.assertEqual(stderr.getvalue(), '')
 
 
@@ -375,7 +386,7 @@ ollama-chat: 200 GET /getConversations\x20
             thread_instance.join.assert_not_called()
 
             mock_serve.assert_called_once()
-            self.assertEqual(stdout.getvalue(), 'ollama-chat: Serving at http://127.0.0.1:8080/ ...\n')
+            self.assertEqual(stdout.getvalue(), '')
             self.assertEqual(stderr.getvalue(), '')
 
 
@@ -407,7 +418,7 @@ ollama-chat: 200 GET /getConversations\x20
             thread_instance.join.assert_not_called()
 
             mock_serve.assert_called_once()
-            self.assertEqual(stdout.getvalue(), 'ollama-chat: Serving at http://127.0.0.1:8080/ ...\n')
+            self.assertEqual(stdout.getvalue(), '')
             self.assertEqual(stderr.getvalue(), '')
 
 
@@ -534,7 +545,7 @@ ollama-chat: 200 GET /getConversations\x20
             thread_instance.join.assert_not_called()
 
             mock_serve.assert_called_once()
-            self.assertEqual(stdout.getvalue(), 'ollama-chat: Serving at http://127.0.0.1:8080/ ...\n')
+            self.assertEqual(stdout.getvalue(), '')
             self.assertEqual(stderr.getvalue(), '')
 
 
@@ -567,7 +578,7 @@ ollama-chat: 200 GET /getConversations\x20
             thread_instance.join.assert_not_called()
 
             mock_serve.assert_called_once()
-            self.assertEqual(stdout.getvalue(), 'ollama-chat: Serving at http://127.0.0.1:8080/ ...\n')
+            self.assertEqual(stdout.getvalue(), '')
             self.assertEqual(stderr.getvalue(), '')
 
 
@@ -600,7 +611,7 @@ ollama-chat: 200 GET /getConversations\x20
             thread_instance.join.assert_not_called()
 
             mock_serve.assert_called_once()
-            self.assertEqual(stdout.getvalue(), 'ollama-chat: Serving at http://127.0.0.1:8080/ ...\n')
+            self.assertEqual(stdout.getvalue(), '')
             self.assertEqual(stderr.getvalue(), '')
 
 

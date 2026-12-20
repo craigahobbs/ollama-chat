@@ -51,8 +51,10 @@ def main(argv=None):
                         help="don't start the back-end (use existing)")
     parser.add_argument('-n', dest='browser', action='store_false', default=True,
                         help="don't open a web browser")
+    parser.add_argument('-a', dest='quiet', action='store_false', default=True,
+                        help='display the serving message and access logging')
     parser.add_argument('-q', dest='quiet', action='store_true',
-                        help="don't display access logging")
+                        help="don't display them (the default)")
     args = parser.parse_args(args=argv)
 
     # Starting a backend server? If so, create the backend application.
