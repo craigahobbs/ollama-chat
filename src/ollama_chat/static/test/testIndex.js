@@ -194,7 +194,7 @@ test('index page, add a template', async () => {
         ['getTemplate', {'id': 't9'}, 'GET']
     ]);
     assert.equal(win.window.location.hash, '#id=t9&view=template');
-    assert.equal(app.page.voiceContext, 'editTemplate');
+    assert.equal(app.page.voiceContext, 'templatePage');
 });
 
 
@@ -214,7 +214,7 @@ test('index page, run a template with variables', async () => {
     await clickNavigate(win, 'Template One');
     assert.deepEqual(posts(win).slice(0, 1), [['getTemplate', {'id': 't1'}, 'GET']]);
     assert.equal(win.window.location.hash, '#id=t1&view=variables');
-    assert.equal(app.page.voiceContext, 'runTemplate');
+    assert.equal(app.page.voiceContext, null);
 });
 
 

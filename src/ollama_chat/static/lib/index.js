@@ -178,6 +178,52 @@ export class IndexPage extends Page {
     runTemplate(id) {
         return runTemplate(this.app, id);
     }
+
+
+    // The voice actions - on the numbered conversations and templates (the numbers shown), and adding a template
+    voiceActions() {
+        const {app} = this;
+        const {voice} = app;
+        const item = (listName, name, fn) => async ({number}) => {
+            const found = (await app.get('getConversations'))?.[listName][number - 1];
+            return found !== undefined ? fn(found) : voice.reply('noItem', {'item': name, number});
+        };
+        const conversation = (fn) => item('conversations', 'conversation', fn);
+        const template = (fn) => item('templates', 'template', fn);
+
+        // After a change, the page is rendered again
+        const changed = async (api, body, said) => {
+            await app.post(api, body);
+            await app.render(true);
+            return voice.reply(said);
+        };
+        const deleted = (api, question) => async ({id}) => (
+            await voice.askYesNo(voice.reply(question)) === 'yes' ? changed(api, {id}, 'deleted') : voice.reply('notDeleted')
+        );
+        return {
+            'openConversation': conversation(({id, generating}) => {
+                app.go(argsURL({}, {'view': 'chat', id}, {'explicit': true, 'anchor': generating ? 'chat-bottom' : null}));
+                return null;
+            }),
+            'deleteConversation': conversation(deleted('deleteConversation', 'deleteConversation')),
+            'moveConversationUp': conversation(({id}) => changed('moveConversation', {id, 'down': false}, 'okay')),
+            'moveConversationDown': conversation(({id}) => changed('moveConversation', {id, 'down': true}, 'okay')),
+            'runTemplate': template(async ({id}) => (await runTemplate(app, id) ? null : voice.reply('notStarted'))),
+            'editTemplate': template(({id}) => {
+                app.go(argsURL({}, {'view': 'template', id}, {'explicit': true}));
+                return null;
+            }),
+            'deleteTemplate': template(deleted('deleteTemplate', 'deleteTemplate')),
+            'addTemplate': async () => {
+                const response = await app.post('createTemplate', {'title': 'New template', 'prompts': ['New prompt']});
+                if (response === null) {
+                    return voice.reply('notAdded');
+                }
+                app.go(argsURL({}, {'view': 'template', 'id': response.id}, {'explicit': true}));
+                return voice.reply('templateAdded');
+            }
+        };
+    }
 }
 
 

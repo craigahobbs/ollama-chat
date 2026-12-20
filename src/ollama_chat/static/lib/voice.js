@@ -7,7 +7,6 @@ import {argsURL, buttonElements, linkSeparator} from './util.js';
 import {speak as picovoxSpeak} from 'picovox';
 import {renderElements} from 'element-model/lib/elementModel.js';
 import responsesModel from '../responses.json' with {'type': 'json'};
-import {runTemplate} from './index.js';
 
 
 /**
@@ -450,57 +449,7 @@ export class VoiceControl {
             },
             'greeting': () => this.reply('greeting'),
             'thanks': () => this.reply('thanks'),
-            'frustration': () => this.reply('frustration'),
-            ...this.homeActions()
-        };
-    }
-
-
-    // The home page's voice actions - on its numbered conversations and templates, from any page
-    homeActions() {
-        const {app} = this;
-        const homeItem = (listName, item, fn) => async ({number}) => {
-            const found = (await app.get('getConversations'))?.[listName][number - 1];
-            return found !== undefined ? fn(found) : this.reply('noItem', {item, number});
-        };
-        const conversation = (fn) => homeItem('conversations', 'conversation', fn);
-        const template = (fn) => homeItem('templates', 'template', fn);
-
-        // After a change, the home page is rendered again - or, if the page's conversation is gone, go home
-        const changed = async (api, body, said) => {
-            await app.post(api, body);
-            if (app.page.voiceContext === 'home') {
-                await app.render(true);
-            } else if (app.page.id === body.id) {
-                await app.go('#');
-            }
-            return this.reply(said);
-        };
-        const deleted = (api, question) => async ({id}) => (
-            await this.askYesNo(this.reply(question)) === 'yes' ? changed(api, {id}, 'deleted') : this.reply('notDeleted')
-        );
-        return {
-            'openConversation': conversation(({id, generating}) => {
-                app.go(argsURL({}, {'view': 'chat', id}, {'explicit': true, 'anchor': generating ? 'chat-bottom' : null}));
-                return null;
-            }),
-            'deleteConversation': conversation(deleted('deleteConversation', 'deleteConversation')),
-            'moveConversationUp': conversation(({id}) => changed('moveConversation', {id, 'down': false}, 'okay')),
-            'moveConversationDown': conversation(({id}) => changed('moveConversation', {id, 'down': true}, 'okay')),
-            'runTemplate': template(async ({id}) => (await runTemplate(app, id) ? null : this.reply('notStarted'))),
-            'editTemplate': template(({id}) => {
-                app.go(argsURL({}, {'view': 'template', id}, {'explicit': true}));
-                return null;
-            }),
-            'deleteTemplate': template(deleted('deleteTemplate', 'deleteTemplate')),
-            'addTemplate': async () => {
-                const response = await app.post('createTemplate', {'title': 'New template', 'prompts': ['New prompt']});
-                if (response === null) {
-                    return this.reply('notAdded');
-                }
-                app.go(argsURL({}, {'view': 'template', 'id': response.id}, {'explicit': true}));
-                return this.reply('templateAdded');
-            }
+            'frustration': () => this.reply('frustration')
         };
     }
 

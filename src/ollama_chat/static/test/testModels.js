@@ -547,7 +547,7 @@ test('download page, voice actions', async () => {
     }, '#view=download');
     const app = await testApp(win);
     await app.voice.load();
-    assert.equal(app.page.voiceContext, 'downloadModels');
+    assert.equal(app.page.voiceContext, 'downloadPage');
 
     // A filter or sort - the page is shown with it
     const check = async (id, values, hash, said = 'okay') => {

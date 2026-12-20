@@ -89,9 +89,11 @@ back-end's statics.
   model when its view of conversation mode (the conversation's last instructions) is wrong -
   `conversationInstructions` when it's on, `conversationEndInstructions` when it's off
   (`messageInstructions`). The back-end keeps them on the exchange (`instructions`) and prepends them to
-  its prompt. A page's `voiceContext` is its command ID in
-  `commands.json` (its child commands are active there) and its `voiceActions()` are its commands'
-  actions; `VoiceControl.actions()` has the application's.
+  its prompt. A page's `voiceContext` is its command ID in `commands.json` (its child commands are active
+  there, and those of the commands above it) and its `voiceActions()` are its commands' actions;
+  `VoiceControl.actions()` has the application's. The models, download, and template editor pages' own
+  commands (`modelsPage`, `downloadPage`, `templatePage`) have no phrases - pages that aren't said - so
+  the home page's commands aren't active there.
 - `commands.json` is the voice commands' choice and match model, compiled by voice-commands' compiler to
   `voice/commands.js`; `test/voice-dev.json` is its development cases. Change them with voice-commands'
   voice-match-model skill (`../voice-commands/.claude/skills/voice-match-model/SKILL.md`) and validate with

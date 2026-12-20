@@ -79,7 +79,7 @@ test('variables page', async () => {
     assert.equal(win.window.document.title, 'Variables - Haiku');
     assert.equal(mainText(win), 'Back Variables - Haiku Topic Style Start Conversation');
     assert.equal(focusedId(win), 'variable-topic');
-    assert.equal(app.page.voiceContext, 'runTemplate');
+    assert.equal(app.page.voiceContext, null);
 
     // Dictation goes into the first empty variable - or the last
     assert.equal(app.page.dictationInput().id, 'variable-topic');
@@ -162,7 +162,7 @@ test('template editor', async () => {
     const win = testWindow({'getTemplate': haiku}, '#id=t1&view=template');
     const app = await testApp(win);
     assert.equal(win.window.document.title, 'Haiku');
-    assert.equal(app.page.voiceContext, 'editTemplate');
+    assert.equal(app.page.voiceContext, 'templatePage');
     assert.equal(mainText(win), [
         'Back Haiku Edit',
         'Template Name Name: haiku Edit',

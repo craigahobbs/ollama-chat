@@ -174,14 +174,16 @@ To turn on voice control, click the microphone button in the page's upper-right 
 asks to use the microphone). Then say "help" at any time to hear what you can say there. Click the
 "?" button for the voice panel, which lists what you can say on the current page.
 
-While voice control is on, the lists are numbered, so you can say, for example:
+Each page has its own commands, and some work anywhere. While voice control is on, the lists are
+numbered, so you can say, for example:
 
-- "open conversation 2", "run template 1", or "delete conversation 3" (it asks first)
-- "go home", "choose a model", "select model 4", or "download models"
-- "start a new conversation", "dictate a message", and "send it"
-- "read it aloud", "pause", "read faster", "change the voice", or "stop"
-- "regenerate the response", "show the thinking", or "rename the conversation"
-- "stop listening" to turn off voice control
+- on the home page: "open conversation 2", "run template 1", "delete conversation 3" (it asks first),
+  or "choose a model"
+- on the models page: "select model 4" or "download models"
+- on a conversation: "read it aloud", "pause", "read faster", "change the voice", "stop",
+  "regenerate the response", "show the thinking", or "rename the conversation"
+- anywhere: "go home", "go back", "scroll down", "scroll to the top", "start a new conversation",
+  "dictate a message", "send it", or "stop listening" (to turn off voice control)
 
 You can talk over a spoken reply or a response being read aloud - a command acts at once. If the page
 hears itself on your speakers, use headphones.

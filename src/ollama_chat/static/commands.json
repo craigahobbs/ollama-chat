@@ -35,6 +35,42 @@
             "<go> [my] (conversations | chats | conversation list | chat list)",
             "<show> [me] [my] (conversations | chats | conversation list | chat list | templates)",
             "home"
+        ], "commands": [
+            {"id": "openConversation", "description": "open a conversation by its number on the home page", "help": "open conversation 1", "examples": ["open conversation {number:1-50}"], "phrases": [
+                "<show> <conv> <number>",
+                "<go> <conv> <number>",
+                "<conv> <number>"
+            ]},
+            {"id": "deleteConversation", "description": "delete a conversation by its number on the home page (it asks first)", "examples": ["delete conversation {number:1-50}"], "phrases": [
+                "(delete | remove) <conv> <number>"
+            ]},
+            {"id": "moveConversationUp", "description": "move a conversation (by its number on the home page) up the list", "examples": ["move conversation {number:1-50} up"], "phrases": [
+                "move <conv> <number> up"
+            ]},
+            {"id": "moveConversationDown", "description": "move a conversation (by its number on the home page) down the list", "examples": ["move conversation {number:1-50} down"], "phrases": [
+                "move <conv> <number> down"
+            ]},
+            {"id": "runTemplate", "description": "run a template (by its number on the home page) - start its conversation", "help": "run template 1", "examples": ["run template {number:1-50}"], "phrases": [
+                "(run | start | use | launch) template <number>",
+                "template <number>"
+            ]},
+            {"id": "editTemplate", "description": "edit a template by its number on the home page", "examples": ["edit template {number:1-50}"], "phrases": [
+                "(edit | change | open) template <number>"
+            ]},
+            {"id": "deleteTemplate", "description": "delete a template by its number on the home page (it asks first)", "examples": ["delete template {number:1-50}"], "phrases": [
+                "(delete | remove) template <number>"
+            ]},
+            {"id": "addTemplate", "description": "add a new template, and edit it", "examples": ["add a template"], "phrases": [
+                "(add | create | make) a [new] template",
+                "new template"
+            ]},
+            {"id": "models", "description": "go to the models page - the downloaded models", "help": "choose a model", "examples": ["show the models"], "phrases": [
+                "<show> [the | my] models",
+                "<go> [the | my] models",
+                "[the] (models | model list) [page]",
+                "(select | choose | pick | change | switch) [the | a] model",
+                "(which | what) model am I using"
+            ]}
         ]},
         {"id": "chat", "description": "start a new conversation with the current model", "help": "start a new conversation", "examples": ["start a new conversation"], "phrases": [
             "(start | begin | open | create | make) a new <conv>",
@@ -146,116 +182,6 @@
                 "I'm done [talking]"
             ]}
         ]},
-        {"id": "openConversation", "description": "open a conversation by its number on the home page", "help": "open conversation 1", "examples": ["open conversation {number:1-50}"], "phrases": [
-            "<show> <conv> <number>",
-            "<go> <conv> <number>",
-            "<conv> <number>"
-        ]},
-        {"id": "deleteConversation", "description": "delete a conversation by its number on the home page (it asks first)", "examples": ["delete conversation {number:1-50}"], "phrases": [
-            "(delete | remove) <conv> <number>"
-        ]},
-        {"id": "moveConversationUp", "description": "move a conversation (by its number on the home page) up the list", "examples": ["move conversation {number:1-50} up"], "phrases": [
-            "move <conv> <number> up"
-        ]},
-        {"id": "moveConversationDown", "description": "move a conversation (by its number on the home page) down the list", "examples": ["move conversation {number:1-50} down"], "phrases": [
-            "move <conv> <number> down"
-        ]},
-        {"id": "runTemplate", "description": "run a template (by its number on the home page) - start its conversation", "help": "run template 1", "examples": ["run template {number:1-50}"], "phrases": [
-            "(run | start | use | launch) template <number>",
-            "template <number>"
-        ]},
-        {"id": "editTemplate", "description": "edit a template by its number on the home page", "examples": ["edit template {number:1-50}"], "phrases": [
-            "(edit | change | open) template <number>"
-        ], "commands": [
-            {"id": "editTitle", "description": "in the template editor, edit the template's title", "help": "edit the title", "examples": ["edit the title"], "phrases": [
-                "edit [the] [template] title",
-                "change [the] template title",
-                "(rename | retitle) [the | this] template"
-            ]},
-            {"id": "editName", "description": "in the template editor, edit the template's name", "examples": ["edit the name"], "phrases": [
-                "edit [the] [template] name",
-                "change [the] template name"
-            ]},
-            {"id": "addVariable", "description": "in the template editor, add a variable", "examples": ["add a variable"], "phrases": [
-                "(add | create) [a | another] [new] variable",
-                "new variable"
-            ]},
-            {"id": "addPrompt", "description": "in the template editor, add a prompt", "help": "add a prompt", "examples": ["add a prompt"], "phrases": [
-                "(add | create) [a | another] [new] prompt",
-                "new prompt"
-            ]},
-            {"id": "editVariable", "description": "in the template editor, edit a variable by its number", "examples": ["edit variable {number:1-50}"], "phrases": [
-                "(edit | change) variable <number>"
-            ]},
-            {"id": "editPrompt", "description": "in the template editor, edit a prompt by its number", "help": "edit prompt 1", "examples": ["edit prompt {number:1-50}"], "phrases": [
-                "(edit | change) prompt <number>"
-            ]},
-            {"id": "removeVariable", "description": "in the template editor, remove a variable by its number", "examples": ["remove variable {number:1-50}"], "phrases": [
-                "(remove | delete) variable <number>"
-            ]},
-            {"id": "removePrompt", "description": "in the template editor, remove a prompt by its number", "examples": ["remove prompt {number:1-50}"], "phrases": [
-                "(remove | delete) prompt <number>"
-            ]}
-        ]},
-        {"id": "deleteTemplate", "description": "delete a template by its number on the home page (it asks first)", "examples": ["delete template {number:1-50}"], "phrases": [
-            "(delete | remove) template <number>"
-        ]},
-        {"id": "addTemplate", "description": "add a new template, and edit it", "examples": ["add a template"], "phrases": [
-            "(add | create | make) a [new] template",
-            "new template"
-        ]},
-        {"id": "models", "description": "go to the models page - the downloaded models", "help": "choose a model", "examples": ["show the models"], "phrases": [
-            "<show> [the | my] models",
-            "<go> [the | my] models",
-            "[the] (models | model list) [page]",
-            "(select | choose | pick | change | switch) [the | a] model",
-            "(which | what) model am I using"
-        ], "commands": [
-            {"id": "selectModel", "description": "on the models page, select a model by its number - new conversations use it", "help": "select model 1", "examples": ["select model {number:1-50}"], "phrases": [
-                "(select | choose | pick | use | switch to) model <number>",
-                "model <number>"
-            ]},
-            {"id": "deleteModel", "description": "on the models page, delete a model by its number (it asks first)", "examples": ["delete model {number:1-50}"], "phrases": [
-                "(delete | remove) model <number>"
-            ]},
-            {"id": "updateModel", "description": "on the models page, update (download again) a model by its number", "examples": ["update model {number:1-50}"], "phrases": [
-                "(update | refresh) model <number>"
-            ]},
-            {"id": "stopDownload", "description": "on the models page, stop a download by its number", "examples": ["stop download {number:1-50}"], "phrases": [
-                "(stop | cancel) [the] download <number>"
-            ]}
-        ]},
-        {"id": "downloadModels", "description": "go to the model download page - the models available to download", "help": "download models", "examples": ["download models"], "phrases": [
-            "download [a | some | more | new] models",
-            "download a model",
-            "(get | find) [some | more | new] models",
-            "<show> [the] (model downloads | available models | download page)",
-            "browse [the] models"
-        ], "commands": [
-            {"id": "showModel", "description": "on the download page, choose a model to download by its number - its variants (sizes) are shown", "help": "download model 1", "examples": ["download model {number:1-50}"], "phrases": [
-                "(download | get | show [me] | open) model <number>"
-            ]},
-            {"id": "downloadVariant", "description": "on the download page, download a variant (size) of the chosen model by its number", "examples": ["download variant {number:1-50}"], "phrases": [
-                "(download | get | choose | pick) (variant | version | size) <number>",
-                "(variant | version | size) <number>"
-            ]},
-            {"id": "sortModels", "description": "on the download page, sort the models", "help": "sort by name", "examples": ["sort by {sortBy}"], "phrases": [
-                "(sort | order) [the models | them] by {sortBy}"
-            ]},
-            {"id": "filterModels", "description": "on the download page, show only some models - local, cloud, or MLX models, those with a capability (vision, tools, thinking), compatible ones, or all", "help": "show only vision models", "examples": ["show {modelFilter} models"], "phrases": [
-                "show [me] [only] [the] {modelFilter} models",
-                "[only] {modelFilter} models",
-                "filter [by] {modelFilter} [models]"
-            ]},
-            {"id": "recentModels", "description": "on the download page, show the models updated recently - in the last month, 3 months, or 6 months, or all time", "examples": ["show models from {recent}"], "phrases": [
-                "[show] [me] [the] models (from | in) {recent}",
-                "show {recent}"
-            ]},
-            {"id": "resetFilters", "description": "on the download page, reset the filters and sort", "examples": ["reset the filters"], "phrases": [
-                "(reset | clear | remove) [the | all] filters",
-                "no filters"
-            ]}
-        ]},
         {"id": "dictate", "description": "dictate text into the prompt (or the input being edited) - the next thing said is the text", "help": "dictate a message", "examples": ["dictate"], "phrases": [
             "dictate [a message | something | the prompt]",
             "take dictation",
@@ -274,7 +200,7 @@
             "nevermind",
             "forget (it | that)"
         ]},
-        {"id": "scrollUp", "description": "scroll the page up", "examples": ["scroll up"], "phrases": [
+        {"id": "scrollUp", "description": "scroll the page up", "help": "scroll up or down", "examples": ["scroll up"], "phrases": [
             "scroll up",
             "page up",
             "(go | move) up"
@@ -284,7 +210,7 @@
             "page down",
             "(go | move) down"
         ]},
-        {"id": "scrollTop", "description": "scroll to the top of the page", "examples": ["scroll to the top"], "phrases": [
+        {"id": "scrollTop", "description": "scroll to the top of the page", "help": "scroll to the top or bottom", "examples": ["scroll to the top"], "phrases": [
             "(scroll | go | jump) [all the way] [back] to the top",
             "[the] top of the page"
         ]},
@@ -292,7 +218,7 @@
             "(scroll | go | jump) [all the way] to the (bottom | end)",
             "[the] (bottom | end) of the page"
         ]},
-        {"id": "goBack", "description": "go back to the previous page", "examples": ["go back"], "phrases": [
+        {"id": "goBack", "description": "go back to the previous page", "help": "go back", "examples": ["go back"], "phrases": [
             "go back",
             "back",
             "[go to] [the] previous page"
@@ -325,6 +251,84 @@
             "you're (useless | stupid | not listening)",
             "(this | it) (doesn't | does not) work",
             "you (misheard | didn't hear) me"
+        ]},
+        {"id": "modelsPage", "description": "the models page - the downloaded models (a page, not said: \"models\" goes there)", "commands": [
+            {"id": "selectModel", "description": "on the models page, select a model by its number - new conversations use it", "help": "select model 1", "examples": ["select model {number:1-50}"], "phrases": [
+                "(select | choose | pick | use | switch to) model <number>",
+                "model <number>"
+            ]},
+            {"id": "deleteModel", "description": "on the models page, delete a model by its number (it asks first)", "examples": ["delete model {number:1-50}"], "phrases": [
+                "(delete | remove) model <number>"
+            ]},
+            {"id": "updateModel", "description": "on the models page, update (download again) a model by its number", "examples": ["update model {number:1-50}"], "phrases": [
+                "(update | refresh) model <number>"
+            ]},
+            {"id": "stopDownload", "description": "on the models page, stop a download by its number", "examples": ["stop download {number:1-50}"], "phrases": [
+                "(stop | cancel) [the] download <number>"
+            ]},
+            {"id": "downloadModels", "description": "go to the model download page - the models available to download", "help": "download models", "examples": ["download models"], "phrases": [
+                "download [a | some | more | new] models",
+                "download a model",
+                "(get | find) [some | more | new] models",
+                "<show> [the] (model downloads | available models | download page)",
+                "browse [the] models"
+            ]}
+        ]},
+        {"id": "downloadPage", "description": "the model download page (a page, not said: \"downloadModels\" goes there)", "commands": [
+            {"id": "showModel", "description": "on the download page, choose a model to download by its number - its variants (sizes) are shown", "help": "download model 1", "examples": ["download model {number:1-50}"], "phrases": [
+                "(download | get | show [me] | open) model <number>"
+            ]},
+            {"id": "downloadVariant", "description": "on the download page, download a variant (size) of the chosen model by its number", "examples": ["download variant {number:1-50}"], "phrases": [
+                "(download | get | choose | pick) (variant | version | size) <number>",
+                "(variant | version | size) <number>"
+            ]},
+            {"id": "sortModels", "description": "on the download page, sort the models", "help": "sort by name", "examples": ["sort by {sortBy}"], "phrases": [
+                "(sort | order) [the models | them] by {sortBy}"
+            ]},
+            {"id": "filterModels", "description": "on the download page, show only some models - local, cloud, or MLX models, those with a capability (vision, tools, thinking), compatible ones, or all", "help": "show only vision models", "examples": ["show {modelFilter} models"], "phrases": [
+                "show [me] [only] [the] {modelFilter} models",
+                "[only] {modelFilter} models",
+                "filter [by] {modelFilter} [models]"
+            ]},
+            {"id": "recentModels", "description": "on the download page, show the models updated recently - in the last month, 3 months, or 6 months, or all time", "examples": ["show models from {recent}"], "phrases": [
+                "[show] [me] [the] models (from | in) {recent}",
+                "show {recent}"
+            ]},
+            {"id": "resetFilters", "description": "on the download page, reset the filters and sort", "examples": ["reset the filters"], "phrases": [
+                "(reset | clear | remove) [the | all] filters",
+                "no filters"
+            ]}
+        ]},
+        {"id": "templatePage", "description": "the template editor (a page, not said: \"editTemplate\" and \"addTemplate\" go there)", "commands": [
+            {"id": "editTitle", "description": "in the template editor, edit the template's title", "help": "edit the title", "examples": ["edit the title"], "phrases": [
+                "edit [the] [template] title",
+                "change [the] template title",
+                "(rename | retitle) [the | this] template"
+            ]},
+            {"id": "editName", "description": "in the template editor, edit the template's name", "examples": ["edit the name"], "phrases": [
+                "edit [the] [template] name",
+                "change [the] template name"
+            ]},
+            {"id": "addVariable", "description": "in the template editor, add a variable", "examples": ["add a variable"], "phrases": [
+                "(add | create) [a | another] [new] variable",
+                "new variable"
+            ]},
+            {"id": "addPrompt", "description": "in the template editor, add a prompt", "help": "add a prompt", "examples": ["add a prompt"], "phrases": [
+                "(add | create) [a | another] [new] prompt",
+                "new prompt"
+            ]},
+            {"id": "editVariable", "description": "in the template editor, edit a variable by its number", "examples": ["edit variable {number:1-50}"], "phrases": [
+                "(edit | change) variable <number>"
+            ]},
+            {"id": "editPrompt", "description": "in the template editor, edit a prompt by its number", "help": "edit prompt 1", "examples": ["edit prompt {number:1-50}"], "phrases": [
+                "(edit | change) prompt <number>"
+            ]},
+            {"id": "removeVariable", "description": "in the template editor, remove a variable by its number", "examples": ["remove variable {number:1-50}"], "phrases": [
+                "(remove | delete) variable <number>"
+            ]},
+            {"id": "removePrompt", "description": "in the template editor, remove a prompt by its number", "examples": ["remove prompt {number:1-50}"], "phrases": [
+                "(remove | delete) prompt <number>"
+            ]}
         ]}
     ],
     "questions": [

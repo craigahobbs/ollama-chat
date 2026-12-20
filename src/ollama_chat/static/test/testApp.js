@@ -213,7 +213,7 @@ test('render, the voice control follows the page', async () => {
     app.voice.pageChanged = (page) => contexts.push(page.voiceContext);
     await navigate(win, '#view=models');
     await navigate(win, '#view=bogus');
-    assert.deepEqual(contexts, ['models', null]);
+    assert.deepEqual(contexts, ['modelsPage', null]);
 });
 
 

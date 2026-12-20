@@ -48,7 +48,7 @@ function modelsError(app) {
 export class ModelsPage extends Page {
     constructor(app, args) {
         super(app, args);
-        this.voiceContext = 'models';
+        this.voiceContext = 'modelsPage';
         this.models = [];
         this.downloading = [];
         this.state = null;
@@ -273,7 +273,7 @@ function compareModels(sort, model1, model2) {
 export class DownloadPage extends Page {
     constructor(app, args) {
         super(app, args);
-        this.voiceContext = 'downloadModels';
+        this.voiceContext = 'downloadPage';
         this.shown = [];
         this.variants = [];
     }

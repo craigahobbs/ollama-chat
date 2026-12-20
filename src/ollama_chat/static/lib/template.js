@@ -22,7 +22,7 @@ const variableId = (name) => `variable-${name}`;
 export class VariablesPage extends Page {
     constructor(app, args) {
         super(app, args);
-        this.voiceContext = 'runTemplate';
+        this.voiceContext = null;
         this.template = null;
     }
 
@@ -95,7 +95,7 @@ export class VariablesPage extends Page {
 export class TemplatePage extends Page {
     constructor(app, args) {
         super(app, args);
-        this.voiceContext = 'editTemplate';
+        this.voiceContext = 'templatePage';
         this.template = null;
     }
 

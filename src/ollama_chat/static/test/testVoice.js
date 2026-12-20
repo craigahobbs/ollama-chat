@@ -10,6 +10,7 @@ import {TemplatePage, VariablesPage} from '../lib/template.js';
 import {VoiceControl, conversationEndInstructions, conversationInstructions, importVoice} from '../lib/voice.js';
 import {readFileSync, readdirSync} from 'node:fs';
 import {ConversationPage} from '../lib/conversation.js';
+import {IndexPage} from '../lib/index.js';
 import assert from 'node:assert/strict';
 import commandsModel from '../commands.json' with {'type': 'json'};
 import responsesModel from '../responses.json' with {'type': 'json'};
@@ -450,7 +451,7 @@ test('voice application actions', async () => {
     assert.deepEqual(await choose(win, 'models'), ['going page=the models']);
     await changed;
     assert.equal(win.window.location.hash, '#view=models');
-    assert.deepEqual(voice.calls.at(-1), ['setContext', 'models']);
+    assert.deepEqual(voice.calls.at(-1), ['setContext', 'modelsPage']);
     changed = hashChange(win);
     assert.deepEqual(await choose(win, 'downloadModels'), ['going page=the model downloads']);
     await changed;
@@ -601,12 +602,13 @@ test('voice home actions', async () => {
     assert.deepEqual(await choose(win, 'openConversation', {'number': 1}), []);
     await changed;
     assert.equal(win.window.location.hash, '#id=c1&view=chat');
+    await navigate(win, '');
     changed = hashChange(win);
     assert.deepEqual(await choose(win, 'openConversation', {'number': 2}), []);
     await changed;
     assert.equal(win.window.location.hash, '#id=c2&view=chat&chat-bottom');
-    assert.deepEqual(await choose(win, 'openConversation', {'number': 3}), ['noItem item=conversation number=3']);
     await navigate(win, '');
+    assert.deepEqual(await choose(win, 'openConversation', {'number': 3}), ['noItem item=conversation number=3']);
 
     // Delete a conversation - no
     voice.emit('choice', {'id': 'deleteConversation', 'values': {'number': 1}});
@@ -630,26 +632,9 @@ test('voice home actions', async () => {
     assert.deepEqual(calls('deleteConversation'), [['deleteConversation', {'id': 'c1'}, 'POST']]);
     assert.equal(calls('getConversations').length, getCount + 2);
 
-    // Delete the page's conversation - go home
+    // Another page - they're the home page's (its numbers)
     await navigate(win, '#id=c1&view=chat');
-    voice.emit('choice', {'id': 'deleteConversation', 'values': {'number': 1}});
-    await settle();
-    changed = hashChange(win);
-    voice.answer('yes');
-    await changed;
-    assert.equal(win.window.location.hash, '');
-    assert.equal(win.spoken.at(-1), 'deleted');
-    await finishSpeech(win);
-
-    // Delete a conversation from another page - the page stays
-    await navigate(win, '#view=models');
-    voice.emit('choice', {'id': 'deleteConversation', 'values': {'number': 2}});
-    await settle();
-    voice.answer('yes');
-    await settle();
-    assert.equal(win.spoken.at(-1), 'deleted');
-    assert.equal(win.window.location.hash, '#view=models');
-    await finishSpeech(win);
+    assert.deepEqual(await choose(win, 'deleteConversation', {'number': 1}), ['notHere']);
     await navigate(win, '');
 
     // Move conversations
@@ -691,6 +676,7 @@ test('voice home actions', async () => {
     assert.deepEqual(await choose(win, 'addTemplate'), ['templateAdded']);
     await changed;
     assert.equal(win.window.location.hash, '#id=t9&view=template');
+    await navigate(win, '');
     win.api.createTemplate = null;
     assert.deepEqual(await choose(win, 'addTemplate'), ['notAdded']);
 
@@ -1251,6 +1237,7 @@ test('voice commands are compiled from commands.json', async () => {
 test('voice commands each have an action, and each action a command', async () => {
     const {app} = await voiceApp();
     const pages = [
+        new IndexPage(app, {}),
         new ConversationPage(app, {}),
         new ModelsPage(app, {}),
         new DownloadPage(app, {}),
@@ -1260,9 +1247,32 @@ test('voice commands each have an action, and each action a command', async () =
     const actionIds = new Set([...Object.keys(app.voice.actions()), ...pages.flatMap((page) => Object.keys(page.voiceActions()))]);
     const questionIds = new Set(commandsModel.questions.flatMap((question) => question.answers.map(({id}) => id)));
     const {'default': compiled} = await import('../voice/commands.js');
-    const commandIds = new Set(compiled.commands.map(({id}) => id).filter((id) => !questionIds.has(id)));
+    const said = compiled.commands.filter(({examples}) => examples.length > 0);  // (not the pages, which aren't said)
+    const commandIds = new Set(said.map(({id}) => id).filter((id) => !questionIds.has(id)));
     assert.deepEqual([...actionIds].filter((id) => !commandIds.has(id)), []);
     assert.deepEqual([...commandIds].filter((id) => !actionIds.has(id)), []);
+});
+
+
+test('voice spoken help - the page\'s commands, then those that work anywhere (not another page\'s)', async () => {
+    const {spokenHelp} = await import('../voice/voice-commands/lib/chooser.js');
+    const {'default': compiled} = await import('../voice/commands.js');
+    const help = (context) => spokenHelp(compiled, {context});
+    const anywhere = 'dictate a message, send it, scroll up or down, scroll to the top or bottom, go back, or stop listening.';
+    assert.equal(
+        help('chat'),
+        'Here you can read the response aloud, stop the response, regenerate the response, start conversation mode, or end ' +
+            `conversation mode. And anywhere, you can go home, ${anywhere}`
+    );
+    assert.equal(
+        help('home'),
+        `Here you can open conversation 1, run template 1, or choose a model. And anywhere, you can start a new conversation, ${anywhere}`
+    );
+    const elsewhere = `And anywhere, you can go home, start a new conversation, ${anywhere}`;
+    assert.equal(help('modelsPage'), `Here you can select model 1 or download models. ${elsewhere}`);
+    assert.equal(help('downloadPage'), `Here you can download model 1, sort by name, or show only vision models. ${elsewhere}`);
+    assert.equal(help('templatePage'), `Here you can edit the title, add a prompt, or edit prompt 1. ${elsewhere}`);
+    assert.equal(help(null), `You can go home, start a new conversation, ${anywhere}`);
 });
 
 
