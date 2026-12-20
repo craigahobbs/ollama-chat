@@ -11,13 +11,16 @@ of a dilated depthwise convolution (dilations 1, 2, 4, 1, 2, 4, ...) and a point
 weights, batch norm folded into them, quantized to 4 bits (each output channel's groups of 32 weights share a float16
 scale). 1.05 MB.
 
-Trained (`make train`, then `make quantize` and `make export`) for 20 epochs on 127 hours of speech:
+Trained (`make train`, then `make quantize` and `make export`) for 20 epochs on about 121 hours of speech, each source
+licensed to allow it:
 
 - people: [LibriSpeech](https://www.openslr.org/12) train-clean-100 - 100.6 hours, 251 people reading (Panayotov,
   Chen, Povey, and Khudanpur, "LibriSpeech: an ASR corpus based on public domain audio books", ICASSP 2015;
   [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) - the network was trained on it, unchanged but for its
   features)
-- generated: the corpus's sentences (below) spoken by Phonon, PicoVox, and macOS voices
+- generated: the corpus's sentences (below) spoken by Phonon (a local text-to-speech model, through Ollama - Apache 2.0,
+  its model and voices) and [PicoVox](https://github.com/craigahobbs/picovox) (MIT) voices - not macOS's, whose license
+  is for personal, non-commercial use (they only measure, below)
 
 Then 3 epochs with its weights quantized as exported (quantization-aware). The best epoch of each was chosen on
 LibriSpeech dev-clean.
@@ -38,9 +41,11 @@ Measured once on speech the training never heard, as the package hears it (the d
 
 | Test | Result |
 | --- | --- |
-| LibriSpeech test-clean (40 people reading) | 19.1% word error |
-| A banking site's 302 command cases, eight macOS voices (voice-commands' bank) | 88.2% found, 0.4% wrong |
-| ... with the 0.3 s of sound before the speech that a page's voice detector keeps | 92.0% found |
-| ... its 64 cases that aren't commands | 0.4% acted on |
+| LibriSpeech test-clean (40 people reading) | 19.5% word error |
+| A banking site's 302 command cases, eight macOS voices (voice-commands' bank), with the 0.3 s of sound before the speech that a page's voice detector keeps | 86.4% found, 0.2% wrong |
+| ... its 64 cases that aren't commands | 1.4% acted on |
+
+The macOS voices are engines the training never heard - the previous network, trained on other macOS voices too, found
+92.0% of their commands; people's speech is heard as well as it was (LibriSpeech test-clean 19.1%).
 
 PLAN.md has the details: each run, the quantization, and the decoder's settings.
