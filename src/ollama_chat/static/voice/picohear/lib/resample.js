@@ -70,10 +70,10 @@ export class Resampler {
 }
 
 
-// A whole utterance at another rate - the filter's reach past its end is quiet
-export function resample(audio, inRate, outRate = SAMPLE_RATE) {
-    const resampler = new Resampler(inRate, outRate);
+// A whole utterance at 16 kHz - the filter's reach past its end is quiet
+export function resample(audio, inRate) {
+    const resampler = new Resampler(inRate);
     const padded = new Float32Array(audio.length + resampler.width + 1);
     padded.set(audio);
-    return resampler.process(padded).subarray(0, Math.round(audio.length * outRate / inRate));
+    return resampler.process(padded).subarray(0, Math.round(audio.length * SAMPLE_RATE / inRate));
 }

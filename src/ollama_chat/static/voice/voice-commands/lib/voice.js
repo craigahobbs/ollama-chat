@@ -433,7 +433,7 @@ export class VoiceCommands extends EventTarget {
         const open = this.#question ?? this.#dictating;
         if (open?.said && open.timeout !== null && this.#speech === null) {
             clearTimeout(open.timer);
-            open.timer = setTimeout(() => (open === this.#question ? this.#closeQuestion(null) : this.#closeDictation(null)), open.timeout);
+            open.timer = setTimeout(() => this.cancel(), open.timeout);
         }
     }
 
