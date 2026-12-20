@@ -307,7 +307,7 @@ test('models page, voice actions', async () => {
     assert.equal(await app.page.voiceActions().selectModel({'number': 2}), 'modelSelected');
     await changed;
     assert.deepEqual(posts(win).at(-1), ['setModel', {'model': 'tiny:1b'}]);
-    assert.equal(app.page.voiceContext, 'home');
+    assert.equal(app.page.voiceContext, 'homePage');
 });
 
 

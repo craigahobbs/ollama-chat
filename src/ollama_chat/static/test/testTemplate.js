@@ -79,7 +79,7 @@ test('variables page', async () => {
     assert.equal(win.window.document.title, 'Variables - Haiku');
     assert.equal(mainText(win), 'Back Variables - Haiku Topic Style Start Conversation');
     assert.equal(focusedId(win), 'variable-topic');
-    assert.equal(app.page.voiceContext, null);
+    assert.equal(app.page.voiceContext, 'startPages');
 
     // Dictation goes into the first empty variable - or the last
     assert.equal(app.page.dictationInput().id, 'variable-topic');
@@ -111,9 +111,11 @@ test('variables page, enter starts the conversation', async () => {
     assert.deepEqual(posts(win), [['startTemplate', {'id': 't1', 'variables': {'topic': '', 'style': 'sad'}}]]);
     assert.equal(win.window.location.hash, '#id=t1&view=variables');
 
-    // Submit by voice
+    // Submit by voice - "send it", or "start conversation"
     assert.equal(await app.page.voiceActions().submit(), null);
     assert.equal(posts(win).length, 2);
+    assert.equal(await app.page.voiceActions().chat(), null);
+    assert.equal(posts(win).length, 3);
     assert.equal(win.window.location.hash, '#id=t1&view=variables');
 });
 

@@ -22,7 +22,7 @@ const variableId = (name) => `variable-${name}`;
 export class VariablesPage extends Page {
     constructor(app, args) {
         super(app, args);
-        this.voiceContext = null;
+        this.voiceContext = 'startPages';
         this.template = null;
     }
 
@@ -79,10 +79,10 @@ export class VariablesPage extends Page {
     }
 
 
+    // "Send it", and "start conversation" - the button's label - start the template's conversation
     voiceActions() {
-        return {
-            'submit': () => this.start().then(() => null)
-        };
+        const start = () => this.start().then(() => null);
+        return {'submit': start, 'chat': start};
     }
 }
 

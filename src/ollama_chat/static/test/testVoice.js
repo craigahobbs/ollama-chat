@@ -157,7 +157,7 @@ test('voice control turns on with a click, and off', async () => {
     await settle();
     const voice = FakeVoiceCommands.last;
     assert.equal(voice.listening, true);
-    assert.deepEqual(voice.calls, [['setContext', 'home'], ['start']]);
+    assert.deepEqual(voice.calls, [['setContext', 'homePage'], ['start']]);
     assert.deepEqual(Object.keys(voice.options), ['commandsUrl', 'picohearUrl', 'modelUrl', 'wordsUrl']);
     assert.match(voice.options.commandsUrl, /\/voice\/commands\.js$/);
     assert.match(voice.options.picohearUrl, /\/voice\/picohear\/lib\/index\.js$/);
@@ -397,7 +397,7 @@ test('voice questions', async () => {
     // Help, with the question open
     const asked4 = app.voice.askYesNo('Delete it?');
     await settle();
-    assert.deepEqual(await choose(win, 'help'), ['help home yesNo']);
+    assert.deepEqual(await choose(win, 'help'), ['help homePage yesNo']);
     voice.closeQuestion(null);
     assert.equal(await asked4, null);
 });
@@ -425,12 +425,12 @@ test('voice panel', async () => {
     voice.emit('state', {'state': 'listening', 'message': 'Listening'});
     assert.equal(
         panel.textContent,
-        'Voice control: ListeningHelp homeSpeech is recognized in this page - no audio leaves your computer.'.replace('Help', 'help')
+        'Voice control: ListeningHelp homePageSpeech is recognized in this page - no audio leaves your computer.'.replace('Help', 'help')
     );
 
     // Another page's help
     await navigate(win, '#view=chat');
-    assert.equal(panel.querySelectorAll('p')[1].textContent, 'help chat');
+    assert.equal(panel.querySelectorAll('p')[1].textContent, 'help chatPage');
 
     // Hide it - it isn't rendered
     panelButton.click();
@@ -480,7 +480,7 @@ test('voice application actions', async () => {
     assert.equal(backs, 1);
 
     // Help
-    assert.deepEqual(await choose(win, 'help'), ['help home']);
+    assert.deepEqual(await choose(win, 'help'), ['help homePage']);
 
     // Scrolling
     win.scrolls.length = 0;
@@ -716,12 +716,12 @@ test('voice ducks the read aloud playback for a command', async () => {
     await settle();
     assert.equal(readAloud.state().playing, false);
     assert.equal(readAloud.paused, true);
-    assert.deepEqual(win.spoken, ['help chat']);
+    assert.deepEqual(win.spoken, ['help chatPage']);
     await finishSpeech(win);
     assert.equal(readAloud.state().playing, true);
     assert.equal(readAloud.paused, false);
     assert.equal(playCount(), 1);
-    assert.deepEqual(voiceCalls(voice, 'speaking').map(([, text]) => text), ['More hello', 'help chat', 'More hello']);
+    assert.deepEqual(voiceCalls(voice, 'speaking').map(([, text]) => text), ['More hello', 'help chatPage', 'More hello']);
 
     // A playback command doesn't pause it - and isn't resumed
     assert.deepEqual(await choose(win, 'pauseReading'), []);
@@ -852,15 +852,15 @@ test('voice help on a conversation - with a message to send, how to send it firs
     await voiceOn(app);
 
     // No message - the page's help
-    assert.deepEqual(await choose(win, 'help'), ['help chat']);
+    assert.deepEqual(await choose(win, 'help'), ['help chatPage']);
 
     // A message - how to send it, first
     win.window.document.getElementById('ollama-chat-prompt').value = ' What is the capital of France? ';
-    assert.deepEqual(await choose(win, 'help'), ['sendHelp help chat']);
+    assert.deepEqual(await choose(win, 'help'), ['sendHelp help chatPage']);
 
     // An unknown conversation - no prompt
     await navigate(win, '#id=missing&view=chat');
-    assert.deepEqual(await choose(win, 'help'), ['help chat']);
+    assert.deepEqual(await choose(win, 'help'), ['help chatPage']);
 });
 
 
@@ -1313,7 +1313,7 @@ test('voice imports the vendored modules', async () => {
     assert.equal(typeof modules.VoiceCommands, 'function');
     assert.equal(typeof modules.CommandChooser, 'function');
     assert.equal(typeof modules.spokenHelp, 'function');
-    assert.equal(modules.spokenHelp(modules.commands, {'context': 'chat'}).startsWith('Here you can'), true);
+    assert.equal(modules.spokenHelp(modules.commands, {'context': 'chatPage'}).startsWith('Here you can'), true);
 
     // The real spoken replies accept the responses
     const responses = new modules.Responses(responsesModel);
@@ -1362,21 +1362,23 @@ test('voice spoken help - the page\'s commands, then those that work anywhere (n
     const {spokenHelp} = await import('../voice/voice-commands/lib/chooser.js');
     const {'default': compiled} = await import('../voice/commands.js');
     const help = (context) => spokenHelp(compiled, {context});
-    const anywhere = 'dictate a message, send it, scroll up or down, scroll to the top or bottom, go back, or stop listening.';
+    const anywhere = 'And anywhere, you can go home, dictate a message, send it, scroll up or down, scroll to the top or bottom, ' +
+        'go back, or stop listening.';
     assert.equal(
-        help('chat'),
-        'Here you can read the response aloud, stop the response, regenerate the response, or start or end conversation mode. ' +
-            `And anywhere, you can go home, ${anywhere}`
+        help('chatPage'),
+        `Here you can read the response aloud, stop the response, regenerate the response, or start or end conversation mode. ${anywhere}`
     );
+
+    // Starting a new conversation - only on the pages with its link or button (the home page, and a template's variables)
     assert.equal(
-        help('home'),
-        `Here you can open conversation 1, run template 1, or choose a model. And anywhere, you can start a new conversation, ${anywhere}`
+        help('homePage'),
+        `Here you can open conversation 1, run template 1, choose a model, or start a new conversation. ${anywhere}`
     );
-    const elsewhere = `And anywhere, you can go home, start a new conversation, ${anywhere}`;
-    assert.equal(help('modelsPage'), `Here you can select model 1 or download models. ${elsewhere}`);
-    assert.equal(help('downloadPage'), `Here you can download model 1, sort by name, or show only vision models. ${elsewhere}`);
-    assert.equal(help('templatePage'), `Here you can edit the title, add a prompt, or edit prompt 1. ${elsewhere}`);
-    assert.equal(help(null), `You can go home, start a new conversation, ${anywhere}`);
+    assert.equal(help('startPages'), `Here you can start a new conversation. ${anywhere}`);
+    assert.equal(help('modelsPage'), `Here you can select model 1 or download models. ${anywhere}`);
+    assert.equal(help('downloadPage'), `Here you can download model 1, sort by name, or show only vision models. ${anywhere}`);
+    assert.equal(help('templatePage'), `Here you can edit the title, add a prompt, or edit prompt 1. ${anywhere}`);
+    assert.equal(help(null), `You can ${anywhere.slice('And anywhere, you can '.length)}`);
 });
 
 

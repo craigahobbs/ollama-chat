@@ -1,18 +1,19 @@
 {
     "site": "Ollama Chat - a chat app for AI language models that run on the user's own computer (with Ollama). Its users chat with the models: they type or say a message, read the response or have it read aloud, and talk with a model hands-free in conversation mode. They manage their conversations and conversation templates (numbered on the home page) and their downloaded models (numbered on the models page), and download more models (numbered on the download page, with filters). Pages: home (the conversations and templates), a conversation (the chat, with the prompt), the models, the model downloads, a template editor, and a template's variables form.",
     "words": {
-        "show": "(show [me] | open | bring up | pull up | let me see)",
+        "show": "(show [me] | open | bring up | pull up | [let me] see)",
+        "delete": "(delete | remove | erase | trash | get rid of)",
         "go": "(go [back] to | take me [back] to | back to | return to | switch to)",
         "conv": "(conversation | chat | thread)",
         "response": "(response | answer | reply)",
         "number": "[number] {number:1-50}"
     },
-    "prefixes": ["please", "(can | could | would) you [please]", "I (want | need | would like) to", "I'd like to", "let me", "okay"],
+    "prefixes": ["please", "(can | could | would) you [please]", "I (want | need | would like) to", "I'd like to", "let me", "let's", "can I", "okay"],
     "suffixes": ["please", "for me", "now", "thanks"],
     "lists": {
         "sortBy": {
-            "Downloads": "(downloads | popularity | most downloaded)",
-            "Modified": "(date | modified | newest | most recent | last modified)",
+            "Downloads": "(downloads | popularity | most downloaded | most downloads)",
+            "Modified": "(date | modified | date modified | newest | most recent | last modified)",
             "Name": "(name | alphabetical)"
         },
         "modelFilter": {
@@ -33,72 +34,84 @@
             "[<go> | <show>] [the] (main | start | front) page",
             "[go | take me] [back] home",
             "<go> [my] (conversations | chats | conversation list | chat list)",
-            "<show> [me] [my] (conversations | chats | conversation list | chat list | templates)",
+            "<show> [me] [my | the] (conversations | chats | conversation list | chat list | templates)",
             "home"
-        ], "commands": [
-            {"id": "openConversation", "description": "open a conversation by its number on the home page", "help": "open conversation 1", "examples": ["open conversation {number:1-50}"], "phrases": [
-                "<show> <conv> <number>",
-                "<go> <conv> <number>",
-                "<conv> <number>"
+        ]},
+        {"id": "startPages", "description": "the pages with a Start Conversation link or button - the home page, and a template's variables form (pages, not said)", "commands": [
+            {"id": "chat", "description": "start a new conversation with the current model (on a template's variables form, start the template's conversation)", "help": "start a new conversation", "examples": ["start a new conversation"], "phrases": [
+                "(start | begin | create | make) [a | the] [new] <conv>",
+                "open a new <conv>",
+                "new <conv>",
+                "start (chatting | over)",
+                "<go> a new <conv>"
             ]},
-            {"id": "deleteConversation", "description": "delete a conversation by its number on the home page (it asks first)", "examples": ["delete conversation {number:1-50}"], "phrases": [
-                "(delete | remove) <conv> <number>"
-            ]},
-            {"id": "moveConversationUp", "description": "move a conversation (by its number on the home page) up the list", "examples": ["move conversation {number:1-50} up"], "phrases": [
-                "move <conv> <number> up"
-            ]},
-            {"id": "moveConversationDown", "description": "move a conversation (by its number on the home page) down the list", "examples": ["move conversation {number:1-50} down"], "phrases": [
-                "move <conv> <number> down"
-            ]},
-            {"id": "runTemplate", "description": "run a template (by its number on the home page) - start its conversation", "help": "run template 1", "examples": ["run template {number:1-50}"], "phrases": [
-                "(run | start | use | launch) template <number>",
-                "template <number>"
-            ]},
-            {"id": "editTemplate", "description": "edit a template by its number on the home page", "examples": ["edit template {number:1-50}"], "phrases": [
-                "(edit | change | open) template <number>"
-            ]},
-            {"id": "deleteTemplate", "description": "delete a template by its number on the home page (it asks first)", "examples": ["delete template {number:1-50}"], "phrases": [
-                "(delete | remove) template <number>"
-            ]},
-            {"id": "addTemplate", "description": "add a new template, and edit it", "examples": ["add a template"], "phrases": [
-                "(add | create | make) a [new] template",
-                "new template"
-            ]},
-            {"id": "models", "description": "go to the models page - the downloaded models", "help": "choose a model", "examples": ["show the models"], "phrases": [
-                "<show> [the | my] models",
-                "<go> [the | my] models",
-                "[the] (models | model list) [page]",
-                "(select | choose | pick | change | switch) [the | a] model",
-                "(which | what) model am I using"
+            {"id": "homePage", "description": "the home page - the conversations and templates (a page, not said: \"home\" goes there)", "commands": [
+                {"id": "openConversation", "description": "open a conversation by its number on the home page", "help": "open conversation 1", "examples": ["open conversation {number:1-50}"], "phrases": [
+                    "<show> <conv> <number>",
+                    "<go> <conv> <number>",
+                    "<conv> <number>"
+                ]},
+                {"id": "deleteConversation", "description": "delete a conversation by its number on the home page (it asks first)", "examples": ["delete conversation {number:1-50}"], "phrases": [
+                    "<delete> <conv> <number>"
+                ]},
+                {"id": "moveConversationUp", "description": "move a conversation (by its number on the home page) up the list", "examples": ["move conversation {number:1-50} up"], "phrases": [
+                    "[move | bump] <conv> <number> (up | higher) [the list]",
+                    "move up <conv> <number>"
+                ]},
+                {"id": "moveConversationDown", "description": "move a conversation (by its number on the home page) down the list", "examples": ["move conversation {number:1-50} down"], "phrases": [
+                    "[move | push] <conv> <number> (down | lower) [the list]",
+                    "move down <conv> <number>"
+                ]},
+                {"id": "runTemplate", "description": "run a template (by its number on the home page) - start its conversation", "help": "run template 1", "examples": ["run template {number:1-50}"], "phrases": [
+                    "(run | start | use | launch) template <number>",
+                    "(start | begin) [a] <conv> from template <number>",
+                    "template <number>"
+                ]},
+                {"id": "editTemplate", "description": "edit a template by its number on the home page", "examples": ["edit template {number:1-50}"], "phrases": [
+                    "(edit | change | modify | open) template <number>"
+                ]},
+                {"id": "deleteTemplate", "description": "delete a template by its number on the home page (it asks first)", "examples": ["delete template {number:1-50}"], "phrases": [
+                    "<delete> template <number>"
+                ]},
+                {"id": "addTemplate", "description": "add a new template, and edit it", "examples": ["add a template"], "phrases": [
+                    "(add | create | make) [a] [new] template",
+                    "new template"
+                ]},
+                {"id": "models", "description": "go to the models page - the downloaded models", "help": "choose a model", "examples": ["show the models"], "phrases": [
+                    "<show> [the | my] models [page]",
+                    "<go> [the | my] models [page]",
+                    "[the] (models | model list) [page]",
+                    "(select | choose | pick | change | switch) [the | a | a different | another] model",
+                    "(which | what) model am I using",
+                    "(which | what) models do I have",
+                    "manage [the | my] models"
+                ]}
             ]}
         ]},
-        {"id": "chat", "description": "start a new conversation with the current model", "help": "start a new conversation", "examples": ["start a new conversation"], "phrases": [
-            "(start | begin | open | create | make) a new <conv>",
-            "(start | begin) a <conv>",
-            "new <conv>",
-            "start (chatting | over)",
-            "<go> a new <conv>"
-        ], "commands": [
+        {"id": "chatPage", "description": "a conversation - the chat, with the prompt (a page, not said: \"chat\" and \"openConversation\" go there)", "commands": [
             {"id": "readAloud", "description": "on a conversation, read the last response aloud", "help": "read the response aloud", "examples": ["read it aloud"], "phrases": [
                 "read [it | that | this] [aloud | out loud | out | to me]",
-                "read [me] the [last] <response> [aloud | out loud | to me]",
+                "read [me] [the] [last] <response> [aloud | out loud | to me]",
                 "read aloud",
                 "(say | speak) [it | that] [out loud | aloud]",
                 "what did it say"
             ]},
             {"id": "pauseReading", "description": "on a conversation, pause the response being read aloud", "examples": ["pause"], "phrases": [
                 "pause [it | that | the reading | reading]",
-                "hold on"
+                "hold on [a second | a minute]"
             ]},
             {"id": "resumeReading", "description": "on a conversation, resume reading the response aloud", "examples": ["resume"], "phrases": [
                 "(resume | unpause) [it | reading | the reading]",
                 "(continue | keep) (reading | going)",
+                "carry on",
                 "continue",
                 "go on",
                 "play"
             ]},
             {"id": "stopReading", "description": "on a conversation, stop reading the response aloud", "examples": ["stop reading"], "phrases": [
-                "stop (reading | talking | speaking)",
+                "(stop | quit) [the] reading [aloud | it]",
+                "stop (talking | speaking)",
+                "no more reading",
                 "(be | keep) quiet",
                 "quiet",
                 "shut up",
@@ -106,122 +119,141 @@
                 "enough"
             ]},
             {"id": "readFaster", "description": "on a conversation, read aloud faster", "examples": ["read faster"], "phrases": [
-                "(read | talk | speak | go) faster",
-                "speed (it | that) up",
+                "(read | talk | speak | go) [a bit | a little] faster",
+                "speed [it | that] up",
+                "(you're | you are) (reading | talking | speaking) too slow[ly]",
                 "faster"
             ]},
             {"id": "readSlower", "description": "on a conversation, read aloud slower", "examples": ["read slower"], "phrases": [
-                "(read | talk | speak | go) slower",
-                "slow (it | that) down",
+                "(read | talk | speak | go) [a bit | a little] (slower | more slowly)",
+                "slow [it | that] down",
+                "(you're | you are) (reading | talking | speaking) too fast",
                 "slower"
             ]},
             {"id": "changeVoice", "description": "on a conversation, change the voice that reads aloud", "examples": ["change the voice"], "phrases": [
-                "(change | switch) [the] voice",
-                "(try | use) (a different | another) voice",
+                "(change | switch) [the | your] voice",
+                "[try | use] ([a] different | another) voice",
+                "I don't like (this | that | your) voice",
                 "next voice"
             ]},
             {"id": "stop", "description": "on a conversation, stop the response - its generating and reading", "help": "stop the response", "examples": ["stop"], "phrases": [
                 "stop [it | that]",
-                "stop [the] (generating | writing)",
-                "stop the <response>",
-                "cancel the <response>"
+                "stop [the] (generating | writing | responding)",
+                "stop [the] <response>",
+                "cancel [the] <response>"
             ]},
             {"id": "regenerate", "description": "on a conversation, generate the last response again", "help": "regenerate the response", "examples": ["regenerate the response"], "phrases": [
-                "regenerate [it | that | the <response> | the last <response>]",
+                "regenerate [it | that | [the] [last] <response>]",
                 "(try | do) [it | that] again",
-                "generate [it | that | the <response>] again",
-                "(redo | retry) [it | that | the <response>]",
+                "generate [it | that | [the] <response>] again",
+                "generate (a new | another | a different) <response>",
+                "(redo | retry) [it | that | [the] [last] <response>]",
                 "give me (another | a different | a new) <response>"
             ]},
             {"id": "deleteExchange", "description": "on a conversation, delete the last exchange - the last message and its response", "examples": ["delete the last message"], "phrases": [
-                "(delete | remove | undo) the last (message | exchange | question | <response> | one)",
-                "(delete | remove) (that | my last message)"
+                "(<delete> | undo) [the | my] last (message | exchange | question | <response> | one)",
+                "<delete> that"
             ]},
             {"id": "showThinking", "description": "on a conversation, show the thinking of the last response", "examples": ["show the thinking"], "phrases": [
-                "show [me] [the | its] (thinking | reasoning | thoughts)",
+                "(<show> | expand) [the | its] (thinking | reasoning | thoughts)",
                 "what was it thinking"
             ]},
             {"id": "hideThinking", "description": "on a conversation, hide the thinking", "examples": ["hide the thinking"], "phrases": [
-                "hide [the | its] (thinking | reasoning | thoughts)"
+                "(hide | close | collapse) [the | its] (thinking | reasoning | thoughts)"
             ]},
             {"id": "textView", "description": "on a conversation, show its plain text, not formatted", "examples": ["show the plain text"], "phrases": [
                 "show [me] [the] (raw | plain) text",
                 "[switch to] [the] text view",
-                "[switch to] (raw | plain) text"
+                "[switch to] (raw | plain) text",
+                "(show [me] | switch to) [the] text",
+                "show (it | the response) as [raw | plain] text"
             ]},
             {"id": "markdownView", "description": "on a conversation, show it formatted again (markdown), not plain text", "examples": ["show the markdown"], "phrases": [
                 "show [me] [the] (markdown | formatted text | formatting)",
                 "[switch to] [the] markdown view",
-                "[switch to] (markdown | formatted text)"
+                "[switch to] (markdown | formatted text)",
+                "[switch | go] back to markdown",
+                "show (it | the response) formatted",
+                "[the] formatted view",
+                "format it [again]"
             ]},
             {"id": "renameConversation", "description": "on a conversation, change its title - the new title is dictated", "examples": ["rename the conversation"], "phrases": [
                 "(rename | retitle) [the | this] <conv>",
                 "(rename | retitle) (it | this)",
-                "change the [<conv>] (title | name)"
+                "change [the] [<conv>] (title | name)"
             ]},
             {"id": "makeTemplate", "description": "on a conversation, make a template from its messages", "examples": ["make a template from this conversation"], "phrases": [
-                "(make | create) a template from (this | the | this <conv> | the <conv>)",
-                "(make | turn) (this | it | this <conv>) into a template",
-                "save (this | it | this <conv>) as a template"
+                "(make | create) [a] template from (this | the | this <conv> | the <conv>)",
+                "(make | turn) (this | it | this <conv>) into [a] template",
+                "make (this | it | this <conv>) a template",
+                "save [this | it | this <conv>] as [a] template"
             ]},
             {"id": "deleteThisConversation", "description": "on a conversation, delete the conversation (it asks first)", "examples": ["delete this conversation"], "phrases": [
-                "(delete | remove) (this | the) <conv>"
+                "<delete> [this | the] <conv>"
             ]},
             {"id": "conversationMode", "description": "on a conversation, start conversation mode - talk with the model, its responses read aloud", "help": "start or end conversation mode", "examples": ["start conversation mode"], "phrases": [
                 "(start | begin | turn on | enter | switch to) conversation mode",
                 "conversation mode [on]",
-                "let's (talk | have a conversation)",
-                "talk (to | with) (me | you)",
-                "(start | have) a (voice | spoken) conversation"
+                "(talk | talking | hands free | voice) mode",
+                "(let's | can we) (talk | have a conversation)",
+                "talk (to | with) (me | you | the model)",
+                "start talking",
+                "[start | have] [a] (voice | spoken) (conversation | chat)"
             ]},
             {"id": "endConversation", "description": "on a conversation, end conversation mode", "examples": ["end conversation mode"], "phrases": [
                 "(end | stop | exit | leave | turn off | quit) conversation mode",
                 "conversation mode off",
-                "end the conversation",
+                "end [the] conversation",
                 "(that's | that is) all [for now]",
                 "I'm done [talking]"
             ]}
         ]},
         {"id": "dictate", "description": "dictate text into the prompt (or the input being edited) - the next thing said is the text", "help": "dictate a message", "examples": ["dictate"], "phrases": [
-            "dictate [a message | something | the prompt]",
+            "dictate [[a | the | my] (message | prompt) | something]",
             "take dictation",
+            "type something",
             "(start | begin) dictation",
             "(type | write) (a message | what I say)"
         ]},
         {"id": "submit", "description": "send the prompt - or save the input being edited, or start a template's conversation", "help": "send it", "examples": ["send it"], "phrases": [
-            "send [it | that | this | the message | my message | the prompt]",
-            "submit [it | that | this]",
-            "save [it | that | this | the changes]",
-            "(start | begin) the conversation [from the template]"
+            "(send | submit) [it | that | this | [the | my] (message | prompt)]",
+            "save [it | that | this | [the] changes]",
+            "(start | begin) [the] <conv> from [the] template"
         ]},
         {"id": "cancel", "description": "cancel - the edit, the dictation, or conversation mode as it listens", "examples": ["cancel"], "phrases": [
-            "cancel [that | it | this]",
+            "cancel [that | it | this | [the] (edit | editing | dictation)]",
+            "don't save [it | that]",
             "never mind",
             "nevermind",
             "forget (it | that)"
         ]},
         {"id": "scrollUp", "description": "scroll the page up", "help": "scroll up or down", "examples": ["scroll up"], "phrases": [
-            "scroll up",
+            "scroll up [a bit | a little]",
             "page up",
             "(go | move) up"
         ]},
         {"id": "scrollDown", "description": "scroll the page down", "examples": ["scroll down"], "phrases": [
-            "scroll down",
+            "scroll down [a bit | a little]",
+            "keep scrolling",
             "page down",
             "(go | move) down"
         ]},
         {"id": "scrollTop", "description": "scroll to the top of the page", "help": "scroll to the top or bottom", "examples": ["scroll to the top"], "phrases": [
-            "(scroll | go | jump) [all the way] [back] to the top",
-            "[the] top of the page"
+            "(scroll | go | jump | take me) [all the way] [back] to [the] top",
+            "back to [the] top",
+            "scroll all the way up",
+            "[the] (top | beginning | start) of [the] page"
         ]},
         {"id": "scrollBottom", "description": "scroll to the bottom of the page", "examples": ["scroll to the bottom"], "phrases": [
-            "(scroll | go | jump) [all the way] to the (bottom | end)",
-            "[the] (bottom | end) of the page"
+            "(scroll | go | jump | take me) [all the way] to [the] (bottom | end)",
+            "scroll all the way down",
+            "[the] (bottom | end) of [the] page",
+            "(go to | show [me]) the (latest | newest) message"
         ]},
         {"id": "goBack", "description": "go back to the previous page", "help": "go back", "examples": ["go back"], "phrases": [
-            "go back",
+            "(go | take me) back [a page | one page]",
             "back",
-            "[go to] [the] previous page"
+            "[(go | return) to] [the] previous page"
         ]},
         {"id": "help", "description": "get spoken help - what can be said now", "examples": ["help", "what can I say"], "phrases": [
             "help [me]",
@@ -230,45 +262,54 @@
             "what (do | should) I say",
             "what are [the] (commands | options)",
             "how (does this work | do I use this)",
-            "what can you do"
+            "what can you do",
+            "commands"
         ]},
         {"id": "stopListening", "description": "turn voice control off", "help": "stop listening", "examples": ["stop listening"], "phrases": [
             "stop listening",
-            "turn off [the] (voice [control | commands] | microphone | mic)",
+            "(turn off | disable) [the] (voice [control | commands] | microphone | mic)",
+            "quit listening",
             "(voice [control] | microphone | mic) off",
             "stop voice control",
             "go to sleep"
         ]},
         {"id": "greeting", "description": "say hello to the voice assistant", "examples": ["hello"], "phrases": [
-            "(hello | hi | hey) [there]",
+            "(hello | hi | hey | howdy) [there | assistant]",
             "good (morning | afternoon | evening)"
         ]},
         {"id": "thanks", "description": "thank the voice assistant", "examples": ["thank you"], "phrases": [
-            "(thanks | thank you) [very much | so much | a lot]"
+            "[great | perfect] (thanks | thank you) [very much | so much | a lot]",
+            "[I] appreciate it",
+            "cheers"
         ]},
         {"id": "frustration", "description": "the person is frustrated with the voice assistant", "examples": ["that's not what I said"], "phrases": [
-            "(that's | that is) (wrong | not what I said | not right)",
+            "[no] (that's | that is) (wrong | not what I (said | wanted | meant) | not right)",
             "you're (useless | stupid | not listening)",
-            "(this | it) (doesn't | does not) work",
+            "(this | it) ((doesn't | does not) work | (isn't | is not) working)",
+            "why won't (you | it) work",
+            "this is so frustrating",
             "you (misheard | didn't hear) me"
         ]},
         {"id": "modelsPage", "description": "the models page - the downloaded models (a page, not said: \"models\" goes there)", "commands": [
             {"id": "selectModel", "description": "on the models page, select a model by its number - new conversations use it", "help": "select model 1", "examples": ["select model {number:1-50}"], "phrases": [
                 "(select | choose | pick | use | switch to) model <number>",
+                "make model <number> [the] (current | default) [model]",
                 "model <number>"
             ]},
             {"id": "deleteModel", "description": "on the models page, delete a model by its number (it asks first)", "examples": ["delete model {number:1-50}"], "phrases": [
-                "(delete | remove) model <number>"
+                "(<delete> | uninstall) model <number>"
             ]},
             {"id": "updateModel", "description": "on the models page, update (download again) a model by its number", "examples": ["update model {number:1-50}"], "phrases": [
-                "(update | refresh) model <number>"
+                "(update | refresh | redownload) model <number>",
+                "(download | pull) model <number> again"
             ]},
             {"id": "stopDownload", "description": "on the models page, stop a download by its number", "examples": ["stop download {number:1-50}"], "phrases": [
-                "(stop | cancel) [the] download <number>"
+                "(stop | cancel | abort) [the] (download | downloading) <number>"
             ]},
             {"id": "downloadModels", "description": "go to the model download page - the models available to download", "help": "download models", "examples": ["download models"], "phrases": [
-                "download [a | some | more | new] models",
-                "download a model",
+                "download [a | some | more | the] [new] (model | models)",
+                "<show> [the] models to download",
+                "<go> [the] (downloads | download page)",
                 "(get | find) [some | more | new] models",
                 "<show> [the] (model downloads | available models | download page)",
                 "browse [the] models"
@@ -276,14 +317,16 @@
         ]},
         {"id": "downloadPage", "description": "the model download page (a page, not said: \"downloadModels\" goes there)", "commands": [
             {"id": "showModel", "description": "on the download page, choose a model to download by its number - its variants (sizes) are shown", "help": "download model 1", "examples": ["download model {number:1-50}"], "phrases": [
-                "(download | get | show [me] | open) model <number>"
+                "(download | get | show [me] | open) model <number>",
+                "<show> [the] (sizes | variants) of model <number>"
             ]},
             {"id": "downloadVariant", "description": "on the download page, download a variant (size) of the chosen model by its number", "examples": ["download variant {number:1-50}"], "phrases": [
-                "(download | get | choose | pick) (variant | version | size) <number>",
+                "(download | get | choose | pick | install) (variant | version | size) <number>",
                 "(variant | version | size) <number>"
             ]},
             {"id": "sortModels", "description": "on the download page, sort the models", "help": "sort by name", "examples": ["sort by {sortBy}"], "phrases": [
-                "(sort | order) [the models | them] by {sortBy}"
+                "(sort | order) [[the] models | them] by {sortBy}",
+                "(sort | order) [[the] models | them] alphabetically {sortBy=Name}"
             ]},
             {"id": "filterModels", "description": "on the download page, show only some models - local, cloud, or MLX models, those with a capability (vision, tools, thinking), compatible ones, or all", "help": "show only vision models", "examples": ["show {modelFilter} models"], "phrases": [
                 "show [me] [only] [the] {modelFilter} models",
@@ -291,22 +334,24 @@
                 "filter [by] {modelFilter} [models]"
             ]},
             {"id": "recentModels", "description": "on the download page, show the models updated recently - in the last month, 3 months, or 6 months, or all time", "examples": ["show models from {recent}"], "phrases": [
-                "[show] [me] [the] models (from | in) {recent}",
-                "show {recent}"
+                "[show] [me] [the] [new | recent] models (updated | from | in) {recent}",
+                "[show] {recent}",
+                "updated in {recent}"
             ]},
             {"id": "resetFilters", "description": "on the download page, reset the filters and sort", "examples": ["reset the filters"], "phrases": [
-                "(reset | clear | remove) [the | all] filters",
+                "(reset | clear | remove | undo) [the | all] (filters | sort | sorting)",
+                "reset",
                 "no filters"
             ]}
         ]},
         {"id": "templatePage", "description": "the template editor (a page, not said: \"editTemplate\" and \"addTemplate\" go there)", "commands": [
             {"id": "editTitle", "description": "in the template editor, edit the template's title", "help": "edit the title", "examples": ["edit the title"], "phrases": [
-                "edit [the] [template] title",
+                "(edit | set) [the] [template] title",
                 "change [the] template title",
                 "(rename | retitle) [the | this] template"
             ]},
             {"id": "editName", "description": "in the template editor, edit the template's name", "examples": ["edit the name"], "phrases": [
-                "edit [the] [template] name",
+                "(edit | set) [the] [template] name",
                 "change [the] template name"
             ]},
             {"id": "addVariable", "description": "in the template editor, add a variable", "examples": ["add a variable"], "phrases": [
@@ -318,32 +363,32 @@
                 "new prompt"
             ]},
             {"id": "editVariable", "description": "in the template editor, edit a variable by its number", "examples": ["edit variable {number:1-50}"], "phrases": [
-                "(edit | change) variable <number>"
+                "(edit | change | modify) variable <number>"
             ]},
             {"id": "editPrompt", "description": "in the template editor, edit a prompt by its number", "help": "edit prompt 1", "examples": ["edit prompt {number:1-50}"], "phrases": [
-                "(edit | change) prompt <number>"
+                "(edit | change | modify) prompt <number>"
             ]},
             {"id": "removeVariable", "description": "in the template editor, remove a variable by its number", "examples": ["remove variable {number:1-50}"], "phrases": [
-                "(remove | delete) variable <number>"
+                "<delete> variable <number>"
             ]},
             {"id": "removePrompt", "description": "in the template editor, remove a prompt by its number", "examples": ["remove prompt {number:1-50}"], "phrases": [
-                "(remove | delete) prompt <number>"
+                "<delete> prompt <number>"
             ]}
         ]}
     ],
     "questions": [
         {"id": "yesNo", "description": "a yes-or-no question - do it?", "help": "say yes or no", "answers": [
             {"id": "yes", "description": "yes", "examples": ["yes"], "phrases": [
-                "(yes | yeah | yep | sure | okay | ok) [please | do it]",
+                "(yes | yeah | yep | sure | okay | ok | absolutely | confirm) [please | do it]",
                 "go ahead",
                 "do it",
                 "(delete | remove) it"
             ]},
             {"id": "no", "description": "no", "examples": ["no"], "phrases": [
-                "(no | nope) [thanks | thank you | don't]",
-                "don't",
+                "(no | nope | nah) [thanks | thank you | don't [do it]]",
+                "don't [do it]",
                 "(don't | do not) (delete | remove) it",
-                "keep it",
+                "[no] keep it",
                 "not now"
             ]}
         ]}

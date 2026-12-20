@@ -67,7 +67,7 @@ function conversationFilename(title) {
 export class ConversationPage extends Page {
     constructor(app, args, previous = null) {
         super(app, args);
-        this.voiceContext = 'chat';
+        this.voiceContext = 'chatPage';
         this.id = args.id ?? null;
         this.conversation = null;
         this.generating = false;

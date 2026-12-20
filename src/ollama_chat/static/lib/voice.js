@@ -35,10 +35,12 @@ const voiceURL = (path) => new URL(`../voice/${path}`, import.meta.url).href;
 const conversationCommands = ['stop', 'cancel', 'endConversation', 'stopListening', 'help'];
 const dictationCommands = ['cancel', 'stopListening', 'help'];
 
-// The commands that stop a spoken reply said over it, and do nothing else - and their context (the conversation page's,
-// where they all are)
+// The conversation page's voice context
+const chatContext = 'chatPage';
+
+// The commands that stop a spoken reply said over it, and do nothing else - matched in the conversation page's context,
+// where they all are
 const replyStopCommands = new Set(['stop', 'cancel', 'stopReading']);
-const replyStopContext = 'chat';
 
 // The commands that don't pause the read aloud playback when they act (it's paused when another command does)
 const playbackCommands = new Set([
@@ -192,7 +194,7 @@ export class VoiceControl {
             this.modules = modules;
             this.responses = new Responses(responsesModel);
             this.stopChooser = new CommandChooser(commands);
-            this.stopChooser.setContext(replyStopContext);
+            this.stopChooser.setContext(chatContext);
             const voice = new VoiceCommands({
                 'commandsUrl': voiceURL('commands.js'),
                 'picohearUrl': voiceURL('picohear/lib/index.js'),
@@ -519,10 +521,10 @@ export class VoiceControl {
         if (conversation === null) {
             voice?.closeDictation(null);
         }
-        if (conversation !== null && conversation.id === null && conversation.state === 'sending' && page.voiceContext === 'chat') {
+        if (conversation !== null && conversation.id === null && conversation.state === 'sending' && page.voiceContext === chatContext) {
             conversation.id = page.id;
         }
-        if (conversation !== null && (page.voiceContext !== 'chat' || page.id !== conversation.id)) {
+        if (conversation !== null && (page.voiceContext !== chatContext || page.id !== conversation.id)) {
             this.endConversation();
         }
         this.renderPanel();
@@ -562,7 +564,7 @@ export class VoiceControl {
             await this.start();
         }
         const {page} = this.app;
-        if (!this.voice.listening || this.conversation !== null || page.voiceContext !== 'chat') {
+        if (!this.voice.listening || this.conversation !== null || page.voiceContext !== chatContext) {
             return null;
         }
         this.conversation = {

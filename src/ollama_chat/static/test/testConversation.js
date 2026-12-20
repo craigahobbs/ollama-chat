@@ -162,7 +162,7 @@ test('conversation page, new conversation', async () => {
     assert.notEqual(query(win, '.chat-conversation'), null);
     assert.notEqual(query(win, '.chat-send'), null);
     assert.equal(query(win, '.chat-stop'), null);
-    assert.deepEqual(voice.calls, [['renderControls'], ['pageChanged', 'chat'], ['conversationUpdate', false]]);
+    assert.deepEqual(voice.calls, [['renderControls'], ['pageChanged', 'chatPage'], ['conversationUpdate', false]]);
     assert.equal(app.page.dictationInput().id, 'ollama-chat-prompt');
 
     // The menu links

@@ -68,7 +68,7 @@ test('index page', async () => {
     const win = testWindow(indexAPI());
     const app = await testApp(win);
     assert.ok(app.page instanceof IndexPage);
-    assert.equal(app.page.voiceContext, 'home');
+    assert.equal(app.page.voiceContext, 'homePage');
     assert.equal(win.window.document.title, 'Ollama Chat');
     assert.equal(
         pageText(win),
@@ -214,7 +214,7 @@ test('index page, run a template with variables', async () => {
     await clickNavigate(win, 'Template One');
     assert.deepEqual(posts(win).slice(0, 1), [['getTemplate', {'id': 't1'}, 'GET']]);
     assert.equal(win.window.location.hash, '#id=t1&view=variables');
-    assert.equal(app.page.voiceContext, null);
+    assert.equal(app.page.voiceContext, 'startPages');
 });
 
 
@@ -227,7 +227,7 @@ test('index page, run a template without variables', async () => {
         ['startTemplate', {'id': 't2'}, 'POST']
     ]);
     assert.equal(win.window.location.hash, '#id=c9&view=chat&chat-bottom');
-    assert.equal(app.page.voiceContext, 'chat');
+    assert.equal(app.page.voiceContext, 'chatPage');
 });
 
 

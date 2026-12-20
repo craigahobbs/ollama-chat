@@ -20,7 +20,7 @@ const refreshMs = 2000;
 export class IndexPage extends Page {
     constructor(app, args) {
         super(app, args);
-        this.voiceContext = 'home';
+        this.voiceContext = 'homePage';
         this.state = null;
     }
 
