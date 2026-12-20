@@ -24,11 +24,7 @@ include Makefile.base
 
 
 # The maintainer's own packages are exempt from the minimum release age
-RELEASE_AGE_EXCLUDE := bare-script chisel schema-markdown
-
-
-# Development dependencies
-TESTS_REQUIRE := bare-script
+RELEASE_AGE_EXCLUDE := chisel schema-markdown
 
 
 # Measure the models scraper's coverage, too
@@ -49,6 +45,7 @@ help:
 
 clean:
 	rm -rf Makefile.base pylintrc
+	$(MAKE) -C src/ollama_chat/static clean
 
 
 lint:
@@ -61,18 +58,18 @@ doc:
 	cp -R \
 		README.md \
 		static/* \
+		src/ollama_chat/static/lib \
+		src/ollama_chat/static/ollamaChat.css \
 		src/ollama_chat/static/ollamaChat.smd \
-		src/ollama_chat/static/ollamaChatModels.bare \
-		src/ollama_chat/static/ollamaChatUtil.bare \
+		src/ollama_chat/static/responses.json \
 		$(GHPAGES_SRC)
 
 
+# The front-end's JavaScript tests - the front-end is a javascript-build package
 .PHONY: test-app
 commit: test-app
-test-app: $(DEFAULT_VENV_BUILD)
-	$(DEFAULT_VENV_BIN)/bare -x -m src/ollama_chat/static/*.bare src/ollama_chat/static/test/test*.bare
-	$(DEFAULT_VENV_BIN)/bare -s -m src/ollama_chat/static/test/runTests.bare
-	$(DEFAULT_VENV_BIN)/bare -d -m src/ollama_chat/static/test/runTests.bare$(if $(TEST), -v vUnittestTest "'$(TEST)'")
+test-app:
+	$(MAKE) -C src/ollama_chat/static commit
 
 
 .PHONY: run

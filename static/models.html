@@ -5,21 +5,25 @@
         <meta charset="UTF-8">
         <meta name="description" content="Browse the models available to download with Ollama">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <link rel="stylesheet" href="https://craigahobbs.github.io/markdown-up/app.css">
-        <link rel="preload" href="https://craigahobbs.github.io/markdown-up/bare-script/static/markdown.css" as="style">
-        <link rel="modulepreload" href="https://craigahobbs.github.io/markdown-up/lib/appImports.js" as="script">
+        <link rel="stylesheet" href="https://craigahobbs.github.io/markdown-up/bare-script/static/markdown.css">
+        <link rel="stylesheet" href="ollamaChat.css">
+        <script type="importmap">
+            {
+                "imports": {
+                    "bare-script/": "https://craigahobbs.github.io/markdown-up/bare-script/",
+                    "element-model/": "https://craigahobbs.github.io/markdown-up/element-model/",
+                    "markdown-up/": "https://craigahobbs.github.io/markdown-up/",
+                    "picovox": "https://craigahobbs.github.io/markdown-up/picovox/lib/index.js",
+                    "picovox/": "https://craigahobbs.github.io/markdown-up/picovox/"
+                }
+            }
+        </script>
+        <link rel="modulepreload" href="lib/app.js">
     </head>
-    <script type="module">
-        import {MarkdownUp} from 'https://craigahobbs.github.io/markdown-up/lib/appImports.js';
-        const app = new MarkdownUp(window, {
-            'markdownText': `\
-~~~ markdown-script
-include <args.bare>
-include 'ollamaChatModels.bare'
-
-ollamaChatModelsDownloadPage(argsParse(ollamaChatArguments), true)
-~~~
-`});
-        app.run();
-    </script>
+    <body>
+        <script type="module">
+            import {main} from './lib/app.js';
+            main(window, {'staticMode': true});
+        </script>
+    </body>
 </html>

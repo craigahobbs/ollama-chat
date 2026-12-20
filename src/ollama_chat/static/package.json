@@ -1,0 +1,17 @@
+{
+    "private": true,
+    "type": "module",
+    "name": "ollama-chat-frontend",
+    "description": "The Ollama Chat front-end",
+    "license": "MIT",
+    "devDependencies": {
+        "bare-script": "~5.3",
+        "c8": "~12.0",
+        "element-model": "~1.2",
+        "jsdoc": "~4.0",
+        "jsdom": "~31.0",
+        "markdown-up": "~5.4",
+        "picovox": "~2.0",
+        "simple-esm-lint": "~1.0"
+    }
+}

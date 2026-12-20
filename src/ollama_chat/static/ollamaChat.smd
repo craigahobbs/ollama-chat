@@ -45,6 +45,9 @@ struct ConversationExchange
     # The user prompt
     string user
 
+    # What the model reads before the user prompt (conversation mode's explanation, for example) - not shown with it
+    optional string instructions
+
     # The model response
     string model
 
@@ -347,6 +350,9 @@ action startConversation
         # The user prompt
         string user
 
+        # What the model reads before the user prompt
+        optional string instructions
+
     output
         # The new conversation identifier
         string id
@@ -422,6 +428,9 @@ action replyConversation
 
         # The user reply prompt
         string user
+
+        # What the model reads before the user reply prompt
+        optional string instructions
 
     errors
         ConversationBusy

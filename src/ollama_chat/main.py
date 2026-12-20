@@ -102,7 +102,7 @@ def main(argv=None):
             parser.error(response.get('message') or response["error"])
 
         # Update the browser URL
-        message_args = encode_query_string({'var': {'vView': "'chat'", 'vId': f"'{response['id']}'"}})
+        message_args = encode_query_string({'view': 'chat', 'id': response['id']})
         browser_url = f'{url}#{message_args}&chat-bottom'
 
     # Template command?
@@ -131,7 +131,7 @@ def main(argv=None):
             parser.error(response.get('message') or response["error"])
 
         # Update the browser URL
-        template_args = encode_query_string({'var': {'vView': "'chat'", 'vId': f"'{response['id']}'"}})
+        template_args = encode_query_string({'view': 'chat', 'id': response['id']})
         browser_url = f'{url}#{template_args}&chat-bottom'
 
     # Launch the web browser on a thread (it may block)

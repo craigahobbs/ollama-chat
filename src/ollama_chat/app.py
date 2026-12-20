@@ -68,16 +68,16 @@ class OllamaChat(chisel.Application):
 
         # Front-end statics
         self.add_static('index.html', urls=(('GET', None), ('GET', '/')))
-        self.add_static('ollamaChat.bare')
-        self.add_static('ollamaChatConversation.bare')
-        self.add_static('ollamaChatModels.bare')
-        self.add_static('ollamaChatTemplate.bare')
-        self.add_static('ollamaChatUtil.bare')
+        self.add_static('ollamaChat.css')
+        self.add_static('responses.json')
+        for static_dir in ('lib', 'voice'):
+            for filename in _static_files(static_dir):
+                self.add_static(filename)
 
 
     def add_static(self, filename, urls=(('GET', None),), doc_group='Ollama Chat Statics'):
-        content_type = _CONTENT_TYPES.get(os.path.splitext(filename)[1], 'text/plain; charset=utf-8')
-        with importlib.resources.files('ollama_chat.static').joinpath(filename).open('rb') as fh:
+        content_type = _CONTENT_TYPES[os.path.splitext(filename)[1]]
+        with _STATIC_FILES.joinpath(filename).open('rb') as fh:
             self.add_request(chisel.StaticRequest(filename, fh.read(), content_type, urls, doc_group=doc_group))
 
 
@@ -94,10 +94,27 @@ def _start_response_xorigin(start_response, status, headers):
 
 
 _CONTENT_TYPES = {
+    '.bin': 'application/octet-stream',
     '.css': 'text/css; charset=utf-8',
+    '.html': 'text/html; charset=utf-8',
     '.js': 'text/javascript; charset=utf-8',
-    '.html': 'text/html; charset=utf-8'
+    '.json': 'application/json; charset=utf-8',
+    '.safetensors': 'application/octet-stream'
 }
+
+
+# The front-end static files
+_STATIC_FILES = importlib.resources.files('ollama_chat.static')
+
+
+# Yield the static file names in a front-end directory - its modules and the speech model files (not their licenses)
+def _static_files(static_dir):
+    for item in sorted(_STATIC_FILES.joinpath(static_dir).iterdir(), key=lambda item: item.name):
+        filename = f'{static_dir}/{item.name}'
+        if item.is_dir():
+            yield from _static_files(filename)
+        elif os.path.splitext(item.name)[1] in _CONTENT_TYPES:
+            yield filename
 
 
 # The ollama-chat configuration context manager
@@ -180,7 +197,7 @@ class DownloadManager():
 
 
 # The Ollama Chat API type model
-with importlib.resources.files('ollama_chat.static').joinpath('ollamaChat.smd').open('r') as cm_smd:
+with _STATIC_FILES.joinpath('ollamaChat.smd').open('r') as cm_smd:
     OLLAMA_CHAT_TYPES = schema_markdown.parse_schema_markdown(cm_smd.read())
 
 
@@ -315,7 +332,7 @@ def start_conversation(ctx, req):
         config['conversations'].insert(0, conversation)
 
         # Start the model chat
-        ctx.app.chats[id_] = ChatManager(ctx.app, id_, [user_prompt])
+        ctx.app.chats[id_] = ChatManager(ctx.app, id_, [user_prompt], req.get('instructions'))
 
         # Return the new conversation identifier
         return {'id': id_}
@@ -409,7 +426,7 @@ def reply_conversation(ctx, req):
             raise chisel.ActionError('ConversationBusy')
 
         # Start the model chat
-        ctx.app.chats[id_] = ChatManager(ctx.app, id_, [req['user']])
+        ctx.app.chats[id_] = ChatManager(ctx.app, id_, [req['user']], req.get('instructions'))
 
 
 @chisel.action(name='setConversationTitle', types=OLLAMA_CHAT_TYPES)
@@ -502,11 +519,10 @@ def regenerate_conversation_exchange(ctx, req):
         exchanges = conversation['exchanges']
         if len(exchanges):
             # Delete the most recent exchange
-            prompt = exchanges[-1]['user']
-            del exchanges[-1]
+            exchange = exchanges.pop()
 
-            # Start the model chat
-            ctx.app.chats[id_] = ChatManager(ctx.app, id_, [prompt])
+            # Start the model chat - the exchange's prompt again, with its instructions
+            ctx.app.chats[id_] = ChatManager(ctx.app, id_, [exchange['user']], exchange.get('instructions'))
 
 
 @chisel.action(name='getModels', types=OLLAMA_CHAT_TYPES)

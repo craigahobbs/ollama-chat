@@ -4,22 +4,25 @@
         <title>Ollama Chat</title>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <link rel="stylesheet" href="/markdown-up/app.css">
-        <link rel="preload" href="/markdown-up/bare-script/static/markdown.css" as="style">
-        <link rel="modulepreload" href="/markdown-up/lib/appImports.js" as="script">
+        <link rel="stylesheet" href="/markdown-up/bare-script/static/markdown.css">
+        <link rel="stylesheet" href="ollamaChat.css">
+        <script type="importmap">
+            {
+                "imports": {
+                    "bare-script/": "/markdown-up/bare-script/",
+                    "element-model/": "/markdown-up/element-model/",
+                    "markdown-up/": "/markdown-up/",
+                    "picovox": "/markdown-up/picovox/lib/index.js",
+                    "picovox/": "/markdown-up/picovox/"
+                }
+            }
+        </script>
+        <link rel="modulepreload" href="lib/app.js">
     </head>
-    <script type="module">
-        import {MarkdownUp} from '/markdown-up/lib/appImports.js';
-        const app = new MarkdownUp(window, {
-            'systemPrefix': '/markdown-up/include/',
-            'markdownText': `\
-~~~ markdown-script
-include 'ollamaChat.bare'
-
-ollamaChatMain()
-~~~
-`
-        });
-        app.run();
-    </script>
+    <body>
+        <script type="module">
+            import {main} from './lib/app.js';
+            main(window);
+        </script>
+    </body>
 </html>

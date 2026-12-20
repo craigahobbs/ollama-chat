@@ -5,9 +5,12 @@ Notes for coding agents working in this repository.
 ## Overview
 
 Ollama Chat is a conversational AI chat client for local LLMs via [Ollama](https://ollama.com). It is
-a Python WSGI back-end serving a [BareScript](https://github.com/craigahobbs/bare-script)/[MarkdownUp](https://github.com/craigahobbs/markdown-up)
-client-rendered front-end. The browser loads `index.html`, which boots MarkdownUp and runs the
-`.bare` application code; the front-end talks to the back-end through the JSON API.
+a Python WSGI back-end serving a client-rendered JavaScript front-end (ES modules, no bundler). The
+browser loads `index.html`, whose import map points `bare-script/`, `element-model/`, `markdown-up/`,
+and `picovox` at the [MarkdownUp](https://github.com/craigahobbs/markdown-up) statics that `chisel`
+serves at `/markdown-up/`; the front-end talks to the back-end through the JSON API. The front-end
+has voice control and a conversation mode - speech recognition ([voice-commands](https://github.com/craigahobbs/voice-commands)
+with PicoHear) and speech synthesis (PicoVox), in the page.
 
 ## python-build
 
@@ -17,20 +20,19 @@ Local Makefile overrides:
 
 - `GHPAGES_SRC` — `build/doc/`
 - `GHPAGES_RSYNC_ARGS` — `--exclude='models/models.json'`
-- `TESTS_REQUIRE` — `bare-script`
 - `PYLINT_ARGS` — also `static/models`; missing docstring checks disabled
 - `COVERAGE_ARGS` — also measures `static/models/` (the models scraper)
-- no `SPHINX_DOC` — `doc` is a custom recipe (README, `static/*`, `ollamaChat.smd`, and the
-  `ollamaChatModels.bare`/`ollamaChatUtil.bare` scripts used by `static/models.html`)
-- `commit` also depends on `test-app`
+- no `SPHINX_DOC` — `doc` is a custom recipe (README, `static/*`, `ollamaChat.smd`, and the front-end's
+  `lib/`, `ollamaChat.css`, and `responses.json`, used by `static/models.html`)
+- `commit` also depends on `test-app`; `clean` also cleans the front-end
 - `lint` also runs pylint on `static/models/models.py`
 
 Package-specific targets:
 
-- `make test-app` — BareScript unit tests for `src/ollama_chat/static/` (`TEST=` is an exact BareScript test name)
+- `make test-app` — the front-end's gate (`make -C src/ollama_chat/static commit`)
 - `make run ARGS='...'` — start the app from the default venv
 
-Tests require `bare-script`; the back-end never contacts a real Ollama server in tests — `urllib3` is mocked.
+The back-end never contacts a real Ollama server in tests — `urllib3` is mocked.
 
 ## Responsible Maintenance
 
@@ -42,7 +44,7 @@ profile-guided optimization loop and then its simplification loop.
 ## Back-end architecture (`src/ollama_chat/`)
 
 - **`app.py`** — the `OllamaChat` WSGI app (subclass of `chisel.Application`). Each API endpoint is a
-  `@chisel.action` function registered in `OllamaChat.__init__`. Also registers the `.bare`/`index.html`
+  `@chisel.action` function registered in `OllamaChat.__init__`. Also registers the front-end's
   statics. `ConfigManager` owns the single `ollama-chat.json` config dict behind a `threading.Lock` —
   **always access config via the `with ctx.app.config(save=...)` context manager** so writes are
   serialized and persisted (skip persistence when `noSave` is set). `DownloadManager` runs model pulls
@@ -62,22 +64,49 @@ profile-guided optimization loop and then its simplification loop.
 
 ## Front-end architecture (`src/ollama_chat/static/`)
 
-- BareScript application split by view: `ollamaChat.bare` (entry/router + index page),
-  `ollamaChatConversation.bare`, `ollamaChatModels.bare`, `ollamaChatTemplate.bare`, plus shared
-  `ollamaChatUtil.bare`. Routing is hash-based on the `vView` arg.
-- The front-end calls the back-end with `systemFetch('actionName')` and `jsonParse`. Use the
-  **bare-script skill** when editing `.bare` files or front-end tests (`static/test/`).
-- **Voice playback** ("Read Aloud") is MarkdownUp's: a response's Read Aloud link calls `voiceSpeak(markdownText,
-  final, key)` (the key is the conversation ID and exchange index), and each conversation page render syncs the
-  playback with `ollamaChatConversationVoiceSync` - `voiceSetText` for a response that's still generating, `voiceClose`
-  when the playback's exchange isn't on the page. MarkdownUp owns the playback bar (and the voice and speaking rate
-  preferences) and renders it in the page's `markdownUpVoice` element (`ollamaChatConversationVoiceBarElements`, above
-  the prompt controls). MarkdownUp loads PicoVox speech synthesis from its own statics (`/markdown-up/picovox/`,
-  served by `chisel`'s MarkdownUp tarball). Tests seed the playback with `unittestMockAll({'voiceState': ...})`.
+The front-end is a [javascript-build](https://github.com/craigahobbs/javascript-build#readme) package of
+its own (`Makefile`, `package.json`, `lib/`, `test/`) - read javascript-build's skill
+([`../javascript-build/SKILL.md`](../javascript-build/SKILL.md)) before running its tests, lint, or
+coverage. `make commit` there is its gate (jsdom tests at 100% coverage, simple-esm-lint, jsdoc); the root
+`make commit` runs it. Its devDependencies are only for the tests - the browser gets everything from the
+back-end's statics.
+
+- `lib/app.js` — `OllamaChat`: the router (the location hash's arguments, `#view=chat&id=...`, parsed
+  and validated with a bare-script schema in `util.js`), the API client (`get`/`post`), and rendering
+  (element-model's `renderElements`). Each view is a page class (`util.js`'s `Page`): `index.js`
+  (home), `conversation.js` (chat), `models.js` (models and download), `template.js` (template editor
+  and variables). A page renders itself, polls with `later` (stopped by `close`, when the page is
+  left), and checks `closed` after each await. Anchors are element IDs (`chat-bottom`, `chat-message-N`).
+- Markdown is bare-script's (`markdownParse`/`markdownElements`); `markdown.css` is MarkdownUp's.
+- `lib/readAloud.js` — "Read Aloud" with MarkdownUp's `MarkdownUpVoice` (PicoVox), its playback bar above
+  the prompt, and the saved voice and rate. The conversation page keeps the playback's text in step with
+  a generating response. The sentence being read is highlighted, as MarkdownUp's is (the CSS Custom
+  Highlight API, with MarkdownUp's `voiceTextRange` in the page's `readAloudElement`), and the page
+  follows it.
+- `lib/voice.js` — `VoiceControl`: voice commands (voice-commands, imported dynamically from `voice/`
+  when voice control is turned on), spoken replies (`responses.json`, PicoVox), dictation, and
+  conversation mode (listen → send → read the response → listen). A message has instructions for the
+  model when its view of conversation mode (the conversation's last instructions) is wrong -
+  `conversationInstructions` when it's on, `conversationEndInstructions` when it's off
+  (`messageInstructions`). The back-end keeps them on the exchange (`instructions`) and prepends them to
+  its prompt. A page's `voiceContext` is its command ID in
+  `commands.json` (its child commands are active there) and its `voiceActions()` are its commands'
+  actions; `VoiceControl.actions()` has the application's.
+- `commands.json` is the voice commands' choice and match model, compiled by voice-commands' compiler to
+  `voice/commands.js`; `test/voice-dev.json` is its development cases. Change them with voice-commands'
+  voice-match-model skill (`../voice-commands/.claude/skills/voice-match-model/SKILL.md`) and validate with
+  `node ../voice-commands/tools/validate.js test/voice-dev.json --commands=commands.json`.
+- `voice/` is vendored (in git - neither is published): voice-commands' library and PicoHear (library,
+  model, licenses), copied from the sibling checkouts by `make voice` (in the front-end), which also
+  compiles the commands. Run it after changing `commands.json` or either sibling. The build doesn't need
+  the siblings.
 - `ollamaChat.smd` is the [schema-markdown](https://github.com/craigahobbs/schema-markdown) type model.
   It defines both the API request/response types (validated server-side in `app.py`) and the
   `OllamaChatConfig` file format. Adding or changing an endpoint means editing the `.smd` and `app.py`
   together.
+- `app.py` serves `index.html`, `ollamaChat.css`, `responses.json`, and every module and model file under
+  `lib/` and `voice/` (not the vendored licenses); `pyproject.toml`'s package data lists them. Statics are
+  read when the app starts - restart a running server to see front-end changes.
 
 ## Model metadata (`static/models/`)
 
@@ -86,9 +115,10 @@ profile-guided optimization loop and then its simplification loop.
 `src/tests/test_models.py` (loaded by file path; `_fetch` is mocked — no network). The
 `.github/workflows/nightly-models.yml` workflow regenerates it nightly and commits to the `gh-pages`
 branch. `static/` (root) is published to GitHub Pages (`gh-pages`) via `make gh-pages`.
-`static/models.html` publishes the model download page as a static web page by calling
-`ollamaChatModelsDownloadPage(args, true)` — in static mode there is no back-end, so no system info
-(no compatibility filtering), no Back link, and no downloads.
+`static/models.html` publishes the model download page as a static web page by running the front-end
+in static mode (`main(window, {'staticMode': true})`, its import map pointing at the published MarkdownUp
+site) — in static mode there is no back-end, so no system info (no compatibility filtering), no Back
+link, no downloads, and no voice control.
 
 ## Conventions
 

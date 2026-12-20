@@ -148,6 +148,72 @@ class TestChatManager(unittest.TestCase):
                 self.assertEqual(json.load(config_fh), expected_config)
 
 
+    def test_chat_fn_instructions(self):
+        test_files = [
+            ('ollama-chat.json', json.dumps({
+                'conversations': [
+                    {
+                        'id': 'conv1',
+                        'model': 'llm',
+                        'title': 'Conversation 1',
+                        'exchanges': [{'user': 'Hello', 'instructions': 'We are talking.', 'model': 'Hi'}]
+                    }
+                ]
+            }))
+        ]
+        with create_test_files(test_files) as temp_dir, \
+             unittest.mock.patch('threading.Thread'), \
+             unittest.mock.patch('urllib3.PoolManager') as mock_pool_manager:
+
+            # Mock show and chat responses for each prompt
+            def mock_response(capabilities=None, content=None):
+                response = unittest.mock.Mock(spec=urllib3.response.HTTPResponse)
+                response.status = 200
+                response.json.return_value = {'capabilities': capabilities}
+                response.read_chunked.return_value = [json.dumps({'message': {'content': content}}).encode('utf-8')]
+                return response
+            mock_pool_manager_instance = mock_pool_manager.return_value
+            mock_pool_manager_instance.request.side_effect = [
+                mock_response([]), mock_response(content='Good'), mock_response([]), mock_response(content='Bye')
+            ]
+
+            # Run the chat - the instructions are the first prompt's
+            config_path = os.path.join(temp_dir, 'ollama-chat.json')
+            app = OllamaChat(config_path)
+            chat_manager = ChatManager(app, 'conv1', ['How are you?', 'Goodbye'], 'Still talking.')
+            app.chats['conv1'] = chat_manager
+            ChatManager.chat_thread_fn(chat_manager)
+            self.assertDictEqual(app.chats, {})
+
+            # The model reads each exchange's instructions before its prompt
+            chat_messages = [
+                call.kwargs['json']['messages'] for call in mock_pool_manager_instance.request.call_args_list
+                if call.args[1].endswith('/api/chat')
+            ]
+            self.assertListEqual(chat_messages, [
+                [
+                    {'role': 'user', 'content': 'We are talking.\n\nHello', 'images': None},
+                    {'role': 'assistant', 'content': 'Hi'},
+                    {'role': 'user', 'content': 'Still talking.\n\nHow are you?', 'images': None}
+                ],
+                [
+                    {'role': 'user', 'content': 'We are talking.\n\nHello', 'images': None},
+                    {'role': 'assistant', 'content': 'Hi'},
+                    {'role': 'user', 'content': 'Still talking.\n\nHow are you?', 'images': None},
+                    {'role': 'assistant', 'content': 'Good'},
+                    {'role': 'user', 'content': 'Goodbye', 'images': None}
+                ]
+            ])
+
+            # The exchanges keep their instructions
+            with app.config() as config:
+                self.assertListEqual(config['conversations'][0]['exchanges'], [
+                    {'user': 'Hello', 'instructions': 'We are talking.', 'model': 'Hi'},
+                    {'user': 'How are you?', 'instructions': 'Still talking.', 'model': 'Good'},
+                    {'user': 'Goodbye', 'model': 'Bye'}
+                ])
+
+
     def test_chat_fn_thinking(self):
         test_files = [
             ('ollama-chat.json', json.dumps({

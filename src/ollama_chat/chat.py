@@ -23,13 +23,15 @@ from .ollama import ollama_chat
 
 # The ollama chat manager class
 class ChatManager():
-    __slots__ = ('app', 'conversation_id', 'prompts', 'stop')
+    __slots__ = ('app', 'conversation_id', 'instructions', 'prompts', 'stop')
 
 
-    def __init__(self, app, conversation_id, prompts):
+    # instructions - what the model reads before the first prompt (or None)
+    def __init__(self, app, conversation_id, prompts, instructions=None):
         self.app = app
         self.conversation_id = conversation_id
         self.prompts = list(prompts)
+        self.instructions = instructions
         self.stop = False
 
         # Start the chat thread
@@ -49,16 +51,23 @@ class ChatManager():
                     conversation = config_conversation(config, chat.conversation_id)
                     model = conversation['model']
 
-                    # Add the next user prompt
-                    conversation['exchanges'].append({'user': chat.prompts[0], 'model': ''})
+                    # Add the next user prompt - the first with the instructions, if any
+                    exchange = {'user': chat.prompts[0], 'model': ''}
+                    if chat.instructions is not None:
+                        exchange['instructions'] = chat.instructions
+                        chat.instructions = None
+                    conversation['exchanges'].append(exchange)
                     del chat.prompts[0]
 
-                    # Process user prompt commands append to messages (unless there's a "do" command)
+                    # Process user prompt commands append to messages (unless there's a "do" command) - the model reads
+                    # an exchange's instructions before its prompt
                     for exchange in conversation['exchanges']:
                         flags = {}
                         user_content = _process_commands(chat, exchange['user'], flags)
                         if 'do' not in flags:
-                            messages.append({'role': 'user', 'content': user_content, 'images': flags.get('images')})
+                            instructions = exchange.get('instructions')
+                            content = user_content if instructions is None else f'{instructions}\n\n{user_content}'
+                            messages.append({'role': 'user', 'content': content, 'images': flags.get('images')})
                             if exchange['model'] != '':
                                 messages.append({'role': 'assistant', 'content': exchange['model']})
 

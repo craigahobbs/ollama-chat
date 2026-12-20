@@ -15,6 +15,39 @@ from ollama_chat.app import DownloadManager, OllamaChat
 from .util import create_test_files
 
 
+# The front-end statics' request names
+STATIC_NAMES = [
+    'index.html',
+    'lib/app.js',
+    'lib/conversation.js',
+    'lib/index.js',
+    'lib/models.js',
+    'lib/readAloud.js',
+    'lib/template.js',
+    'lib/util.js',
+    'lib/voice.js',
+    'ollamaChat.css',
+    'responses.json',
+    'voice/commands.js',
+    'voice/picohear/lib/decoder.js',
+    'voice/picohear/lib/features.js',
+    'voice/picohear/lib/index.js',
+    'voice/picohear/lib/model.js',
+    'voice/picohear/lib/numbers.js',
+    'voice/picohear/lib/words.js',
+    'voice/picohear/model/picohear.safetensors',
+    'voice/picohear/model/words.bin',
+    'voice/voice-commands/lib/audio.js',
+    'voice/voice-commands/lib/capture.js',
+    'voice/voice-commands/lib/chooser.js',
+    'voice/voice-commands/lib/hearing.js',
+    'voice/voice-commands/lib/listener.js',
+    'voice/voice-commands/lib/responses.js',
+    'voice/voice-commands/lib/voice.js',
+    'voice/voice-commands/lib/worker.js'
+]
+
+
 class TestApp(unittest.TestCase):
 
     def test_init(self):
@@ -31,7 +64,10 @@ class TestApp(unittest.TestCase):
             self.assertDictEqual(app.downloads, {})
             self.assertIsNone(app.download_error)
             self.assertListEqual(
-                sorted(request.name for request in app.requests.values() if request.doc_group.startswith('Ollama Chat ')),
+                sorted(
+                    request.name for request in app.requests.values()
+                    if request.doc_group.startswith('Ollama Chat ') and request.doc_group != 'Ollama Chat Statics'
+                ),
                 [
                     'createTemplate',
                     'deleteConversation',
@@ -44,14 +80,8 @@ class TestApp(unittest.TestCase):
                     'getModels',
                     'getSystemInfo',
                     'getTemplate',
-                    'index.html',
                     'moveConversation',
                     'moveTemplate',
-                    'ollamaChat.bare',
-                    'ollamaChatConversation.bare',
-                    'ollamaChatModels.bare',
-                    'ollamaChatTemplate.bare',
-                    'ollamaChatUtil.bare',
                     'regenerateConversationExchange',
                     'replyConversation',
                     'setConversationTitle',
@@ -62,6 +92,10 @@ class TestApp(unittest.TestCase):
                     'stopModelDownload',
                     'updateTemplate'
                 ]
+            )
+            self.assertListEqual(
+                sorted(request.name for request in app.requests.values() if request.doc_group == 'Ollama Chat Statics'),
+                STATIC_NAMES
             )
 
 
@@ -81,6 +115,35 @@ class TestApp(unittest.TestCase):
             self.assertIn(b'export function* sentenceBlocks(', content_bytes)
 
 
+    def test_statics(self):
+        with create_test_files([]) as temp_dir:
+            app = OllamaChat(os.path.join(temp_dir, 'ollama-chat.json'))
+
+            status, headers, content_bytes = app.request('GET', '/')
+            self.assertEqual(status, '200 OK')
+            self.assertIn(('Content-Type', 'text/html; charset=utf-8'), headers)
+            self.assertIn(b"import {main} from './lib/app.js';", content_bytes)
+
+            status, headers, content_bytes = app.request('GET', '/lib/app.js')
+            self.assertEqual(status, '200 OK')
+            self.assertIn(('Content-Type', 'text/javascript; charset=utf-8'), headers)
+            self.assertIn(b'export async function main(', content_bytes)
+
+            status, headers, content_bytes = app.request('GET', '/responses.json')
+            self.assertEqual(status, '200 OK')
+            self.assertIn(('Content-Type', 'application/json; charset=utf-8'), headers)
+            self.assertIn('responses', json.loads(content_bytes))
+
+            status, headers, content_bytes = app.request('GET', '/voice/picohear/model/picohear.safetensors')
+            self.assertEqual(status, '200 OK')
+            self.assertIn(('Content-Type', 'application/octet-stream'), headers)
+            self.assertGreater(len(content_bytes), 0)
+
+            # The vendored libraries' licenses aren't served
+            status, _, _ = app.request('GET', '/voice/picohear/LICENSE')
+            self.assertEqual(status, '404 Not Found')
+
+
     def test_init_missing_config(self):
         with unittest.mock.patch('os.path.isfile', return_value=False) as mock_isfile:
             app = OllamaChat('ollama-chat.json')
@@ -90,7 +153,10 @@ class TestApp(unittest.TestCase):
                 self.assertDictEqual(config, {'conversations': []})
             self.assertDictEqual(app.chats, {})
             self.assertListEqual(
-                sorted(request.name for request in app.requests.values() if request.doc_group.startswith('Ollama Chat ')),
+                sorted(
+                    request.name for request in app.requests.values()
+                    if request.doc_group.startswith('Ollama Chat ') and request.doc_group != 'Ollama Chat Statics'
+                ),
                 [
                     'createTemplate',
                     'deleteConversation',
@@ -103,14 +169,8 @@ class TestApp(unittest.TestCase):
                     'getModels',
                     'getSystemInfo',
                     'getTemplate',
-                    'index.html',
                     'moveConversation',
                     'moveTemplate',
-                    'ollamaChat.bare',
-                    'ollamaChatConversation.bare',
-                    'ollamaChatModels.bare',
-                    'ollamaChatTemplate.bare',
-                    'ollamaChatUtil.bare',
                     'regenerateConversationExchange',
                     'replyConversation',
                     'setConversationTitle',
@@ -121,6 +181,10 @@ class TestApp(unittest.TestCase):
                     'stopModelDownload',
                     'updateTemplate'
                 ]
+            )
+            self.assertListEqual(
+                sorted(request.name for request in app.requests.values() if request.doc_group == 'Ollama Chat Statics'),
+                STATIC_NAMES
             )
 
 
@@ -1085,7 +1149,7 @@ class TestAPI(unittest.TestCase):
             self.assertListEqual(headers, [('Content-Type', 'application/json')])
             response = json.loads(content_bytes.decode('utf-8'))
             self.assertDictEqual(response, {'id': '12345678-1234-5678-1234-567812345678'})
-            mock_manager.assert_called_once_with(app, response['id'], ['Hello'])
+            mock_manager.assert_called_once_with(app, response['id'], ['Hello'], None)
             self.assertIs(app.chats['12345678-1234-5678-1234-567812345678'], mock_manager.return_value)
 
             # Verify the app config
@@ -1102,6 +1166,23 @@ class TestAPI(unittest.TestCase):
                 self.assertEqual(json.load(config_fh), original_config)
 
 
+    def test_start_conversation_instructions(self):
+        with create_test_files([('ollama-chat.json', json.dumps({'model': 'llm', 'conversations': []}))]) as temp_dir, \
+             unittest.mock.patch('uuid.uuid4', return_value = '12345678-1234-5678-1234-567812345678'), \
+             unittest.mock.patch('ollama_chat.app.ChatManager') as mock_manager:
+            config_path = os.path.join(temp_dir, 'ollama-chat.json')
+            app = OllamaChat(config_path)
+
+            # Start a conversation with instructions - the model reads them, and the title is the prompt's
+            request = {'user': 'Hello', 'instructions': 'We are talking by voice.'}
+            status, _, content_bytes = app.request('POST', '/startConversation', wsgi_input=json.dumps(request).encode('utf-8'))
+            self.assertEqual(status, '200 OK')
+            response = json.loads(content_bytes.decode('utf-8'))
+            mock_manager.assert_called_once_with(app, response['id'], ['Hello'], 'We are talking by voice.')
+            with app.config() as config:
+                self.assertEqual(config['conversations'][0]['title'], 'Hello')
+
+
     def test_start_conversation_model(self):
         with create_test_files([]) as temp_dir, \
              unittest.mock.patch('uuid.uuid4', return_value = '12345678-1234-5678-1234-567812345678'), \
@@ -1116,7 +1197,7 @@ class TestAPI(unittest.TestCase):
             self.assertListEqual(headers, [('Content-Type', 'application/json')])
             response = json.loads(content_bytes.decode('utf-8'))
             self.assertDictEqual(response, {'id': '12345678-1234-5678-1234-567812345678'})
-            mock_manager.assert_called_once_with(app, response['id'], ['Hello'])
+            mock_manager.assert_called_once_with(app, response['id'], ['Hello'], None)
             self.assertIs(app.chats['12345678-1234-5678-1234-567812345678'], mock_manager.return_value)
 
             # Verify the app config
@@ -1146,7 +1227,7 @@ class TestAPI(unittest.TestCase):
             self.assertListEqual(headers, [('Content-Type', 'application/json')])
             response = json.loads(content_bytes.decode('utf-8'))
             self.assertDictEqual(response, {'id': '12345678-1234-5678-1234-567812345678'})
-            mock_manager.assert_called_once_with(app, response['id'], [prompt])
+            mock_manager.assert_called_once_with(app, response['id'], [prompt], None)
             self.assertIs(app.chats['12345678-1234-5678-1234-567812345678'], mock_manager.return_value)
 
             # Verify the app config
@@ -1683,7 +1764,7 @@ class TestAPI(unittest.TestCase):
             self.assertEqual(status, '200 OK')
             self.assertListEqual(headers, [('Content-Type', 'application/json')])
             self.assertDictEqual(json.loads(content_bytes.decode('utf-8')), {})
-            mock_manager.assert_called_once_with(app, 'conv1', ['How are you?'])
+            mock_manager.assert_called_once_with(app, 'conv1', ['How are you?'], None)
             self.assertIs(app.chats['conv1'], mock_manager.return_value)
 
             # Verify the app config
@@ -1693,6 +1774,25 @@ class TestAPI(unittest.TestCase):
             # Verify the config file
             with open(config_path, 'r', encoding='utf-8') as config_fh:
                 self.assertEqual(json.load(config_fh), original_config)
+
+
+    def test_reply_conversation_instructions(self):
+        original_config = {
+            'conversations': [
+                {'id': 'conv1', 'model': 'llm', 'title': 'Conversation 1', 'exchanges': [{'user': 'Hello', 'model': 'Hi there'}]}
+            ]
+        }
+        with create_test_files([('ollama-chat.json', json.dumps(original_config))]) as temp_dir, \
+             unittest.mock.patch('ollama_chat.app.ChatManager') as mock_manager:
+            config_path = os.path.join(temp_dir, 'ollama-chat.json')
+            app = OllamaChat(config_path)
+
+            # Reply with instructions
+            request = {'id': 'conv1', 'user': 'How are you?', 'instructions': 'We are talking by voice.'}
+            status, _, content_bytes = app.request('POST', '/replyConversation', wsgi_input=json.dumps(request).encode('utf-8'))
+            self.assertEqual(status, '200 OK')
+            self.assertDictEqual(json.loads(content_bytes.decode('utf-8')), {})
+            mock_manager.assert_called_once_with(app, 'conv1', ['How are you?'], 'We are talking by voice.')
 
 
     def test_reply_conversation_unknown_id(self):
@@ -2218,7 +2318,7 @@ class TestAPI(unittest.TestCase):
             self.assertDictEqual(json.loads(content_bytes.decode('utf-8')), {})
 
             # Check that ChatManager was called with the last user prompt
-            mock_manager.assert_called_once_with(app, 'conv1', ['How are you?'])
+            mock_manager.assert_called_once_with(app, 'conv1', ['How are you?'], None)
             self.assertIs(app.chats['conv1'], mock_manager.return_value)
 
             # Verify the app config
@@ -2233,6 +2333,33 @@ class TestAPI(unittest.TestCase):
             # Verify the config file
             with open(config_path, 'r', encoding='utf-8') as config_fh:
                 self.assertEqual(json.load(config_fh), expected_config)
+
+
+    def test_regenerate_conversation_exchange_instructions(self):
+        exchanges = [
+            {'user': 'Hello', 'model': 'Hi there'},
+            {'user': 'How are you?', 'instructions': 'We are talking by voice.', 'model': 'Good'}
+        ]
+        test_files = [
+            ('ollama-chat.json', json.dumps({
+                'conversations': [{'id': 'conv1', 'model': 'llm', 'title': 'Conversation 1', 'exchanges': exchanges}]
+            }))
+        ]
+        with create_test_files(test_files) as temp_dir, \
+             unittest.mock.patch('ollama_chat.app.ChatManager') as mock_manager:
+            config_path = os.path.join(temp_dir, 'ollama-chat.json')
+            app = OllamaChat(config_path)
+
+            # Regenerate the last exchange - its prompt, with its instructions
+            request = {'id': 'conv1'}
+            status, _, content_bytes = app.request(
+                'POST', '/regenerateConversationExchange', wsgi_input=json.dumps(request).encode('utf-8')
+            )
+            self.assertEqual(status, '200 OK')
+            self.assertDictEqual(json.loads(content_bytes.decode('utf-8')), {})
+            mock_manager.assert_called_once_with(app, 'conv1', ['How are you?'], 'We are talking by voice.')
+            with app.config() as config:
+                self.assertListEqual(config['conversations'][0]['exchanges'], exchanges[:1])
 
 
     def test_regenerate_conversation_exchange_unknown_id(self):
