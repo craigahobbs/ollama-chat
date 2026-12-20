@@ -93,9 +93,12 @@ back-end's statics.
   there, and those of the commands above it) and its `voiceActions()` are its commands' actions;
   `VoiceControl.actions()` has the application's. The models, download, and template editor pages' own
   commands (`modelsPage`, `downloadPage`, `templatePage`) have no phrases - pages that aren't said - so
-  the home page's commands aren't active there. Reading aloud tells the voice commands the sentence being
-  read and the one before it (`readingText`), not the whole response, so a command isn't taken for its
-  echo because the response has its words.
+  the home page's commands aren't active there. "Stop" said over a spoken reply stops it and does nothing
+  else - the stop, cancel, and stop reading commands (`replyStopCommands`), matched again in the chat
+  context (`stopChooser`), since the reply's words, help's "stop" among them, are taken out of what's
+  heard over it; the command that follows doesn't act (`hushed`). Reading aloud tells the voice commands
+  the sentence being read and the one before it (`readingText`), not the whole response, so a command
+  isn't taken for its echo because the response has its words.
 - `commands.json` is the voice commands' choice and match model, compiled by voice-commands' compiler to
   `voice/commands.js`; `test/voice-dev.json` is its development cases. Change them with voice-commands'
   voice-match-model skill (`../voice-commands/.claude/skills/voice-match-model/SKILL.md`) and validate with

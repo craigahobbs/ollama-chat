@@ -450,7 +450,7 @@ export class FakeResponses {
 
 /**
  * The fake voice modules' import function (see importVoice) - the fake voice commands and spoken replies, the fake
- * spoken help, and the real compiled commands
+ * spoken help, and the real command matching and compiled commands
  *
  * @param {?string} [error = null] - If non-null, the import fails with this message
  * @returns {function} The import function
@@ -460,11 +460,15 @@ export function fakeModules(error = null) {
         if (error !== null) {
             throw new Error(error);
         }
-        const {'default': commands} = await import('../voice/commands.js');
+        const [{CommandChooser}, {'default': commands}] = await Promise.all([
+            import('../voice/voice-commands/lib/chooser.js'),
+            import('../voice/commands.js')
+        ]);
         return {
             'VoiceCommands': FakeVoiceCommands,
             'Responses': FakeResponses,
             'spokenHelp': (compiled, {context, question = null}) => `help ${context}${question !== null ? ` ${question}` : ''}`,
+            CommandChooser,
             commands
         };
     };

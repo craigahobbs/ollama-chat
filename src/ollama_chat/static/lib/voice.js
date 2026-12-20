@@ -10,19 +10,19 @@ import responsesModel from '../responses.json' with {'type': 'json'};
 
 
 /**
- * Import the voice modules - voice-commands' page API and spoken responses, its spoken help, and the compiled commands
- * (the voice files, in "voice/")
+ * Import the voice modules - voice-commands' page API and spoken responses, its spoken help and command matching, and
+ * the compiled commands (the voice files, in "voice/")
  *
- * @returns {Promise<Object>} The modules - {VoiceCommands, Responses, spokenHelp, commands}
+ * @returns {Promise<Object>} The modules - {VoiceCommands, Responses, spokenHelp, CommandChooser, commands}
  */
 export async function importVoice() {
-    const [{VoiceCommands}, {Responses}, {spokenHelp}, {'default': commands}] = await Promise.all([
+    const [{VoiceCommands}, {Responses}, {spokenHelp, CommandChooser}, {'default': commands}] = await Promise.all([
         import('../voice/voice-commands/lib/voice.js'),
         import('../voice/voice-commands/lib/responses.js'),
         import('../voice/voice-commands/lib/chooser.js'),
         import('../voice/commands.js')
     ]);
-    return {VoiceCommands, Responses, spokenHelp, commands};
+    return {VoiceCommands, Responses, spokenHelp, CommandChooser, commands};
 }
 
 
@@ -34,6 +34,11 @@ const voiceURL = (path) => new URL(`../voice/${path}`, import.meta.url).href;
 // utterance) - what else is said is the dictated text
 const conversationCommands = ['stop', 'cancel', 'endConversation', 'stopListening', 'help'];
 const dictationCommands = ['cancel', 'stopListening', 'help'];
+
+// The commands that stop a spoken reply said over it, and do nothing else - and their context (the conversation page's,
+// where they all are)
+const replyStopCommands = new Set(['stop', 'cancel', 'stopReading']);
+const replyStopContext = 'chat';
 
 // The commands that don't pause the read aloud playback when they act (it's paused when another command does)
 const playbackCommands = new Set([
@@ -105,6 +110,7 @@ export class VoiceControl {
         this.modules = null;
         this.loading = null;
         this.voice = null;
+        this.stopChooser = null;
         this.responses = null;
         this.speechContext = null;
         this.speech = null;
@@ -115,6 +121,7 @@ export class VoiceControl {
         this.reading = null;
         this.choice = null;
         this.ducked = null;
+        this.hushed = false;
     }
 
 
@@ -181,9 +188,11 @@ export class VoiceControl {
     // Load the voice modules, and create the voice commands - once
     load() {
         this.loading ??= this.importModules().then((modules) => {
-            const {VoiceCommands, Responses} = modules;
+            const {VoiceCommands, Responses, CommandChooser, commands} = modules;
             this.modules = modules;
             this.responses = new Responses(responsesModel);
+            this.stopChooser = new CommandChooser(commands);
+            this.stopChooser.setContext(replyStopContext);
             const voice = new VoiceCommands({
                 'commandsUrl': voiceURL('commands.js'),
                 'picohearUrl': voiceURL('picohear/lib/index.js'),
@@ -358,13 +367,21 @@ export class VoiceControl {
     }
 
 
+    // What was heard - shown. "Stop" said over a spoken reply stops it, and that's all: the command that follows, if any,
+    // doesn't act (onChoice), and reading aloud stays paused.
     onTranscript({text, match, filler, echo, acted, dictation}) {
+        const hush = this.speech !== null && dictation === null && this.stopsReply(text, acted ? match : null);
+        if (hush) {
+            this.stopSpeech();
+            this.ducked = null;
+        }
+        this.hushed = hush && acted;
         if (this.speech === null) {
             this.showState(this.voice.listening ? 'listening' : 'off');
         }
         if (dictation !== null) {
             this.showCaption({'heard': `"${dictation}"`, 'said': ''});
-        } else if (acted || (match !== null && !filler)) {
+        } else if (hush || acted || (match !== null && !filler)) {
             this.showCaption({'heard': `"${text}"`, 'said': ''});
         } else if (echo === null && text !== '') {
             this.showCaption({'heard': `"${text}"`, 'said': 'Not a command - say "help" to hear what you can say.', 'quiet': true});
@@ -372,11 +389,28 @@ export class VoiceControl {
     }
 
 
+    // Whether what was heard over a spoken reply stops it - "stop", "cancel", "quiet", "enough": the command that acts,
+    // or else all of what was heard, an exact match (the reply's own words are taken out of what's heard over it, and
+    // help says "stop")
+    stopsReply(text, match) {
+        const stop = match ?? this.stopChooser.matchText(text);
+        return stop !== null && (match !== null || stop.exact) && replyStopCommands.has(stop.id);
+    }
+
+
     // A command acted - stop saying anything, act, and say what the action returns. Reading aloud pauses for a command
     // (but for the playback's commands) and resumes when it's done - unless the reading is gone, or a dictation or a
-    // question is open.
+    // question is open. A command that stopped a spoken reply doesn't act (onTranscript) - but if it closed conversation
+    // mode's dictation, it listens again.
     onChoice(id, values) {
         const {readAloud} = this.app;
+        if (this.hushed) {
+            this.hushed = false;
+            if (this.conversation?.state === 'listening' && this.voice.dictating === null) {
+                this.listen();
+            }
+            return Promise.resolve();
+        }
         this.stopSpeech();
         if (playbackCommands.has(id)) {
             this.ducked = null;

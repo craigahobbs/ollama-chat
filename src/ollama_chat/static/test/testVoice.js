@@ -864,6 +864,83 @@ test('voice help on a conversation - with a message to send, how to send it firs
 });
 
 
+test('voice - stop said over a spoken reply stops it, and does nothing else', async () => {
+    const api = {'getConversation': () => conversationResponse('c1', [{'user': 'Hi', 'model': 'Hello'}])};
+    const {win, app} = await voiceApp(api, '#id=c1&view=chat');
+    const voice = await voiceOn(app);
+    const {button} = controls(win);
+    const transcript = {'text': 'stop', 'match': null, 'filler': false, 'echo': 'stop', 'acted': false, 'dictation': null};
+    const stopMatch = {'id': 'stop', 'exact': true, 'values': {}};
+
+    // Over a reply that says "stop" - what's heard is all its words (taken for its echo), but it's "stop", so it stops
+    app.voice.ducked = {'id': 'c1', 'exchange': 0};
+    let said = app.voice.say('Say stop to stop.');
+    voice.emit('transcript', transcript);
+    assert.equal(win.speeches.at(-1).stopped, true);
+    assert.equal(app.voice.speech, null);
+    assert.equal(app.voice.ducked, null);
+    assert.equal(button.dataset.state, 'listening');
+    assert.equal(controls(win).heard, '"stop"');
+    assert.equal(controls(win).said, '');
+    await said;
+
+    // Over a reply without its words - the command that acts doesn't (the response isn't stopped, nothing's said), but
+    // the next one does
+    said = app.voice.say('Hello');
+    voice.emit('transcript', {...transcript, 'text': 'stop it', 'match': stopMatch, 'echo': null, 'acted': true});
+    assert.equal(win.speeches.at(-1).stopped, true);
+    assert.deepEqual(await choose(win, 'stop'), []);
+    await said;
+    assert.deepEqual(await choose(win, 'stop'), ['nothingToStop']);
+
+    // "Be quiet", "never mind" - they stop it too
+    for (const text of ['be quiet', 'never mind']) {
+        said = app.voice.say('Hello');
+        voice.emit('transcript', {...transcript, text, 'echo': null});
+        assert.equal(win.speeches.at(-1).stopped, true);
+        await said;
+    }
+
+    // Not a stop - another command, nothing, a loose match, and dictation
+    said = app.voice.say('Say stop listening to stop listening.');
+    voice.emit('transcript', {...transcript, 'text': 'stop listening', 'echo': 'stop listening'});
+    voice.emit('transcript', {...transcript, 'text': 'what'});
+    voice.emit('transcript', {...transcript, 'dictation': 'stop'});
+    const {stopChooser} = app.voice;
+    app.voice.stopChooser = {'matchText': () => ({...stopMatch, 'exact': false})};
+    voice.emit('transcript', transcript);
+    app.voice.stopChooser = stopChooser;
+    assert.equal(win.speeches.at(-1).stopped, false);
+    assert.equal(button.dataset.state, 'speaking');
+    await finishSpeech(win);
+    await said;
+
+    // Not over a reply - nothing stops, and the command acts
+    voice.emit('transcript', {...transcript, 'match': stopMatch, 'echo': null, 'acted': true});
+    assert.deepEqual(await choose(win, 'stop'), ['nothingToStop']);
+
+    // In conversation mode, as it listens - the command closed its dictation, so it listens again
+    assert.deepEqual(await choose(win, 'conversationMode'), ['conversationOn']);
+    const dictates = voiceCalls(voice, 'dictate').length;
+    said = app.voice.say('Help');
+    voice.emit('transcript', {...transcript, 'match': stopMatch, 'echo': null, 'acted': true});
+    voice.closeDictation(null);
+    assert.deepEqual(await choose(win, 'stop'), []);
+    await said;
+    assert.equal(app.voice.conversationState(), 'listening');
+    assert.equal(voiceCalls(voice, 'dictate').length, dictates + 1);
+    assert.notEqual(voice.dictating, null);
+
+    // ...and if its dictation is still open, it keeps it
+    said = app.voice.say('Help');
+    voice.emit('transcript', {...transcript, 'match': stopMatch, 'echo': null, 'acted': true});
+    assert.deepEqual(await choose(win, 'stop'), []);
+    await said;
+    assert.equal(voiceCalls(voice, 'dictate').length, dictates + 1);
+    assert.equal(app.voice.conversationState(), 'listening');
+});
+
+
 test('voice playback commands', async () => {
     const api = {'getConversation': conversationResponse('c1', [{'user': 'Hi', 'model': 'Hello'}])};
     const {win, app} = await voiceApp(api, '#id=c1&view=chat');
@@ -1232,8 +1309,9 @@ test('voice control without voice playback hooks', async () => {
 
 test('voice imports the vendored modules', async () => {
     const modules = await importVoice();
-    assert.deepEqual(Object.keys(modules), ['VoiceCommands', 'Responses', 'spokenHelp', 'commands']);
+    assert.deepEqual(Object.keys(modules), ['VoiceCommands', 'Responses', 'spokenHelp', 'CommandChooser', 'commands']);
     assert.equal(typeof modules.VoiceCommands, 'function');
+    assert.equal(typeof modules.CommandChooser, 'function');
     assert.equal(typeof modules.spokenHelp, 'function');
     assert.equal(modules.spokenHelp(modules.commands, {'context': 'chat'}).startsWith('Here you can'), true);
 
