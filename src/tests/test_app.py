@@ -33,14 +33,15 @@ STATIC_NAMES = [
     'voice/picohear/lib/features.js',
     'voice/picohear/lib/index.js',
     'voice/picohear/lib/model.js',
+    'voice/picohear/lib/models/networkModel.js',
+    'voice/picohear/lib/models/wordModel.js',
     'voice/picohear/lib/numbers.js',
+    'voice/picohear/lib/resample.js',
     'voice/picohear/lib/words.js',
-    'voice/picohear/model/picohear.safetensors',
-    'voice/picohear/model/words.bin',
     'voice/voice-commands/lib/audio.js',
     'voice/voice-commands/lib/capture.js',
     'voice/voice-commands/lib/chooser.js',
-    'voice/voice-commands/lib/hearing.js',
+    'voice/voice-commands/lib/index.js',
     'voice/voice-commands/lib/listener.js',
     'voice/voice-commands/lib/responses.js',
     'voice/voice-commands/lib/voice.js',
@@ -134,13 +135,15 @@ class TestApp(unittest.TestCase):
             self.assertIn(('Content-Type', 'application/json; charset=utf-8'), headers)
             self.assertIn('responses', json.loads(content_bytes))
 
-            status, headers, content_bytes = app.request('GET', '/voice/picohear/model/picohear.safetensors')
+            status, headers, content_bytes = app.request('GET', '/voice/picohear/lib/models/networkModel.js')
             self.assertEqual(status, '200 OK')
-            self.assertIn(('Content-Type', 'application/octet-stream'), headers)
-            self.assertGreater(len(content_bytes), 0)
+            self.assertIn(('Content-Type', 'text/javascript; charset=utf-8'), headers)
+            self.assertGreater(len(content_bytes), 1000000)
 
-            # The vendored libraries' licenses aren't served
+            # The vendored libraries' licenses and the model card aren't served
             status, _, _ = app.request('GET', '/voice/picohear/LICENSE')
+            self.assertEqual(status, '404 Not Found')
+            status, _, _ = app.request('GET', '/voice/picohear/lib/models/README.md')
             self.assertEqual(status, '404 Not Found')
 
 

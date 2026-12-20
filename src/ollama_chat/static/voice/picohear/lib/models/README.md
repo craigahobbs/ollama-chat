@@ -1,9 +1,10 @@
 # PicoHear's model
 
-The package's two data files - `lib/index.js`'s `PicoHear` takes their bytes.
+The package's two model files, as the modules it imports (`networkModel.js` and `wordModel.js` - each file's bytes as
+base64, `tools/modelModule.js`).
 
 
-## picohear.safetensors - the network
+## The network - picohear.safetensors (networkModel.js)
 
 Log-mel frames to the 39 ARPAbet phones (and CTC's blank), every 20 ms: a strided convolution, eleven residual blocks
 of a dilated depthwise convolution (dilations 1, 2, 4, 1, 2, 4, ...) and a pointwise one, 384 channels - 1,816,744
@@ -22,7 +23,7 @@ Then 3 epochs with its weights quantized as exported (quantization-aware). The b
 LibriSpeech dev-clean.
 
 
-## words.bin - the words and language model
+## The words and language model - words.bin (wordModel.js)
 
 The 40,000 most common words of 20.7 million words of text, and the filler sounds (`tools/fillers.js`), each with its
 phones (PicoVox's G2P); and an interpolated Kneser-Ney word bigram, its 120,000 pairs that most change it kept. The text:

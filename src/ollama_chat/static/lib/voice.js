@@ -10,24 +10,18 @@ import responsesModel from '../responses.json' with {'type': 'json'};
 
 
 /**
- * Import the voice modules - voice-commands' page API and spoken responses, its spoken help and command matching, and
- * the compiled commands (the voice files, in "voice/")
+ * Import the voice modules - voice-commands' page API, spoken responses, and spoken help, and the compiled commands (the
+ * voice files, in "voice/" - voice-commands' worker imports PicoHear by the page's import map)
  *
- * @returns {Promise<Object>} The modules - {VoiceCommands, Responses, spokenHelp, CommandChooser, commands}
+ * @returns {Promise<Object>} The modules - {VoiceCommands, Responses, spokenHelp, commands}
  */
 export async function importVoice() {
-    const [{VoiceCommands}, {Responses}, {spokenHelp, CommandChooser}, {'default': commands}] = await Promise.all([
-        import('../voice/voice-commands/lib/voice.js'),
-        import('../voice/voice-commands/lib/responses.js'),
-        import('../voice/voice-commands/lib/chooser.js'),
+    const [{VoiceCommands, Responses, spokenHelp}, {'default': commands}] = await Promise.all([
+        import('../voice/voice-commands/lib/index.js'),
         import('../voice/commands.js')
     ]);
-    return {VoiceCommands, Responses, spokenHelp, CommandChooser, commands};
+    return {VoiceCommands, Responses, spokenHelp, commands};
 }
-
-
-// A voice file's URL
-const voiceURL = (path) => new URL(`../voice/${path}`, import.meta.url).href;
 
 
 // The commands that act in conversation mode's dictation, and in dictation into an input (an exact match of the whole
@@ -38,8 +32,8 @@ const dictationCommands = ['cancel', 'stopListening', 'help'];
 // The conversation page's voice context
 const chatContext = 'chatPage';
 
-// The commands that stop a spoken reply said over it, and do nothing else - matched in the conversation page's context,
-// where they all are
+// The commands that stop a spoken reply said over it, and do nothing else - voice-commands' stop commands, which act on
+// any page over the page's speech, even when it says their words (help says "stop")
 const replyStopCommands = new Set(['stop', 'cancel', 'stopReading']);
 
 // The commands that don't pause the read aloud playback when they act (it's paused when another command does)
@@ -112,7 +106,6 @@ export class VoiceControl {
         this.modules = null;
         this.loading = null;
         this.voice = null;
-        this.stopChooser = null;
         this.responses = null;
         this.speechContext = null;
         this.speech = null;
@@ -190,17 +183,10 @@ export class VoiceControl {
     // Load the voice modules, and create the voice commands - once
     load() {
         this.loading ??= this.importModules().then((modules) => {
-            const {VoiceCommands, Responses, CommandChooser, commands} = modules;
+            const {VoiceCommands, Responses, commands} = modules;
             this.modules = modules;
             this.responses = new Responses(responsesModel);
-            this.stopChooser = new CommandChooser(commands);
-            this.stopChooser.setContext(chatContext);
-            const voice = new VoiceCommands({
-                'commandsUrl': voiceURL('commands.js'),
-                'picohearUrl': voiceURL('picohear/lib/index.js'),
-                'modelUrl': voiceURL('picohear/model/picohear.safetensors'),
-                'wordsUrl': voiceURL('picohear/model/words.bin')
-            });
+            const voice = new VoiceCommands(commands, {'stopCommands': [...replyStopCommands]});
             voice.setContext(this.app.page.voiceContext);
             for (const [type, handler] of Object.entries(this.handlers())) {
                 voice.addEventListener(type, ({detail}) => handler(detail));
@@ -342,10 +328,6 @@ export class VoiceControl {
                     this.endConversation();
                 }
             },
-            'progress': ({loaded, total}) => {
-                const ofTotal = total ? ` of ${(total / 1e6).toFixed(1)}` : '';
-                this.renderPanel(`Loading the speech model: ${(loaded / 1e6).toFixed(1)}${ofTotal} MB`);
-            },
             'level': ({level, noise}) => {
                 this.elements.button.style.setProperty('--level', Math.max(0, Math.min(1, (level - noise) / 30)).toFixed(2));
             },
@@ -369,15 +351,15 @@ export class VoiceControl {
     }
 
 
-    // What was heard - shown. "Stop" said over a spoken reply stops it, and that's all: the command that follows, if any,
-    // doesn't act (onChoice), and reading aloud stays paused.
+    // What was heard - shown. "Stop" said over a spoken reply stops it, and that's all: its choice doesn't act (onChoice),
+    // and reading aloud stays paused.
     onTranscript({text, match, filler, echo, acted, dictation}) {
-        const hush = this.speech !== null && dictation === null && this.stopsReply(text, acted ? match : null);
+        const hush = this.speech !== null && acted && replyStopCommands.has(match.id);
         if (hush) {
             this.stopSpeech();
             this.ducked = null;
         }
-        this.hushed = hush && acted;
+        this.hushed = hush;
         if (this.speech === null) {
             this.showState(this.voice.listening ? 'listening' : 'off');
         }
@@ -391,15 +373,6 @@ export class VoiceControl {
     }
 
 
-    // Whether what was heard over a spoken reply stops it - "stop", "cancel", "quiet", "enough": the command that acts,
-    // or else all of what was heard, an exact match (the reply's own words are taken out of what's heard over it, and
-    // help says "stop")
-    stopsReply(text, match) {
-        const stop = match ?? this.stopChooser.matchText(text);
-        return stop !== null && (match !== null || stop.exact) && replyStopCommands.has(stop.id);
-    }
-
-
     // A command acted - stop saying anything, act, and say what the action returns. Reading aloud pauses for a command
     // (but for the playback's commands) and resumes when it's done - unless the reading is gone, or a dictation or a
     // question is open. A command that stopped a spoken reply doesn't act (onTranscript) - but if it closed conversation
@@ -408,7 +381,7 @@ export class VoiceControl {
         const {readAloud} = this.app;
         if (this.hushed) {
             this.hushed = false;
-            if (this.conversation?.state === 'listening' && this.voice.dictating === null) {
+            if (this.conversation?.state === 'listening' && !this.voice.dictating) {
                 this.listen();
             }
             return Promise.resolve();
@@ -427,7 +400,7 @@ export class VoiceControl {
             const state = readAloud.state();
             if (this.choice === choice && ducked !== null) {
                 this.ducked = null;
-                if (state?.key === ducked && !state.playing && voice.dictating === null && voice.question === null) {
+                if (state?.key === ducked && !state.playing && !voice.dictating && voice.question === null) {
                     readAloud.play();
                 }
             }
@@ -469,9 +442,8 @@ export class VoiceControl {
                 return null;
             },
             'help': () => {
-                const question = this.voice.question?.id ?? null;
-                const help = this.modules.spokenHelp(this.modules.commands, {'context': app.page.voiceContext, question});
-                const first = question === null ? (app.page.voiceHelp?.() ?? null) : null;
+                const help = this.voice.help();
+                const first = this.voice.question === null ? (app.page.voiceHelp?.() ?? null) : null;
                 return first !== null ? `${first} ${help}` : help;
             },
             'scrollUp': scroll(() => window.scrollBy(0, -0.8 * window.innerHeight)),
@@ -517,9 +489,8 @@ export class VoiceControl {
     pageChanged(page) {
         const {conversation, voice} = this;
         voice?.setContext(page.voiceContext);
-        voice?.closeQuestion(null);
-        if (conversation === null) {
-            voice?.closeDictation(null);
+        if (conversation === null || !voice.dictating) {
+            voice?.cancel();
         }
         if (conversation !== null && conversation.id === null && conversation.state === 'sending' && page.voiceContext === chatContext) {
             conversation.id = page.id;
@@ -591,7 +562,7 @@ export class VoiceControl {
         }
         this.conversation = null;
         if (conversation.state === 'listening') {
-            this.voice.closeDictation(null);
+            this.voice.cancel();
         }
         this.app.page.conversationModeChanged?.();
         return this.reply('conversationOff');
@@ -649,7 +620,7 @@ export class VoiceControl {
      * @returns {boolean} True if the text was taken
      */
     conversationPrompt(text) {
-        return this.conversation?.state === 'listening' && this.voice.dictation(text);
+        return this.conversation?.state === 'listening' && this.voice.answerDictation(text);
     }
 
 
@@ -669,7 +640,7 @@ export class VoiceControl {
             this.respond(conversation.exchange);
         } else if (conversation.state === 'listening' && page.generating && !conversation.generating) {
             conversation.turn = null;
-            this.voice.closeDictation(null);
+            this.voice.cancel();
             this.respond(exchanges.length - 1);
         }
         conversation.generating = page.generating;
@@ -751,7 +722,7 @@ export class VoiceControl {
         }
         caption.hidden = false;
         window.clearTimeout(this.captionTimer);
-        if (this.speech === null && (this.voice?.question ?? null) === null && (this.voice?.dictating ?? null) === null) {
+        if (this.speech === null && (this.voice?.question ?? null) === null && !this.voice?.dictating) {
             this.captionTimer = window.setTimeout(() => {
                 caption.hidden = true;
             }, captionMs);

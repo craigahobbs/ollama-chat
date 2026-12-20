@@ -1,6 +1,6 @@
 // Listening - 16 kHz microphone audio in, each utterance's transcript out. This is the voice command worker's pipeline
 // (lib/worker.js), apart from the worker so the tests can run it: it detects speech, and when the speech ends, hears it
-// (lib/hearing.js) and matches what it heard to the active commands.
+// (PicoHear) and matches what it heard to the active commands.
 //
 // While the page speaks, the microphone can hear it - echo cancellation takes out most of it, but not always all. The
 // page's words are taken out of the transcript of an utterance that overlaps its speech: match and filler are for the
@@ -8,14 +8,16 @@
 // out (or null).
 //
 // The page acts on the match - unless it's a filler sound ("hmm"), and if the page's words were taken out, only on an
-// exact match.
+// exact match. A stop command (stopCommands - "stop", "cancel") acts on an exact match of all that was heard over the
+// page's speech, on any page, even when the page says its words ("stop" over help that says "stop" - all of it is taken
+// out).
 //
 // Dictation: while it's open, speech is free text - a message, say - with the commands that may act (an exact match of
 // the whole utterance - "stop", "cancel"). Speech may pause longer before it ends, and go on longer. An utterance that
-// isn't one of those commands is heard again as free speech (the general language model alone - not the site's
-// phrases): its text is the transcript's dictation - unless it's a filler sound, or it overlaps the page's speech (its
-// echo garbles it). Speech that pauses as long as a command's end is heard then - what's heard if it ends (the rest of
-// its pause isn't), so its transcript is ready when it does; if the speech goes on, it's heard again at its next pause.
+// isn't one of those commands is heard again as general speech (not favoring the site's phrases): its text is the
+// transcript's dictation - unless it's a filler sound, or it overlaps the page's speech (its echo garbles it). Speech
+// that pauses as long as a command's end is heard then - what's heard if it ends (the rest of its pause isn't), so its
+// transcript is ready when it does; if the speech goes on, it's heard again at its next pause.
 //
 // Messages (to post):
 //   {type: 'level', level, noise, speaking} - dBFS
@@ -42,10 +44,11 @@ const SAYING_RAISE = 10;
 
 
 export class Listener {
-    // hearer - a Hearing (or anything with its transcribe and dictate), chooser - a CommandChooser
-    constructor(hearer, chooser, {sayingRaise = SAYING_RAISE, post}) {
+    // hearer - a PicoHear (or anything with its transcribe), chooser - a CommandChooser, stopCommands - the stop commands' IDs
+    constructor(hearer, chooser, {sayingRaise = SAYING_RAISE, stopCommands = [], post}) {
         this.hearer = hearer;
         this.chooser = chooser;
+        this.stopCommands = chooser.commands.flatMap((command, ix) => (stopCommands.includes(command.id) ? [ix] : []));
         this.sayingRaise = sayingRaise;
         this.post = post;
         this.detector = new VoiceDetector();
@@ -137,14 +140,17 @@ export class Listener {
         const text = this.hearer.transcribe(audio);
         const said = overlap.join(' ');
         const {'text': rest, parts, echo} = overlap.length > 0 ? removeEcho(text, said) : {text, 'parts': null, 'echo': null};
-        const match = echo === null ? chooser.matchText(rest) : chooser.matchWithin(parts, said);
+        const stops = overlap.length === 0 ? [] : this.stopCommands
+            .map((ix) => ({'id': chooser.commands[ix].id, 'exact': true, 'values': chooser.slotValues(ix, text, 'exact')}))
+            .filter(({values}) => values !== null);
+        const match = stops.length === 1 ? stops[0] : (echo === null ? chooser.matchText(rest) : chooser.matchWithin(parts, said));
         const filler = isFiller(rest);
         // (in dictation, only its commands act, on an exact match)
         const exact = match?.exact === true;
         const acted = match !== null && !filler && (dictation === null ? echo === null || exact : exact && dictation.includes(match.id));
         let dictated = null;
         if (dictation !== null && !acted && echo === null) {
-            const free = this.hearer.dictate(audio);
+            const free = this.hearer.transcribe(audio, {'expected': false});
             dictated = free.trim() === '' || isFiller(free) ? null : free;
         }
         this.post({

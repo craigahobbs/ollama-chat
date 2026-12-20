@@ -83,7 +83,7 @@ export function phraseModel(phrases) {
 
 
 /**
- * The decoder - a word list, each word's phones, and a bigram language model (parseWords of model/words.bin)
+ * The decoder - a word list, each word's phones, and a bigram language model (parseWords of the word file - lib/models/wordModel.js)
  */
 export class Decoder {
     /**

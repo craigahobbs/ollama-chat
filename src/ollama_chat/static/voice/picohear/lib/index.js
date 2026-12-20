@@ -4,80 +4,133 @@
 /** @module lib/index */
 
 // PicoHear - speech to text in pure JavaScript: the front end (lib/features.js), the network (lib/model.js), the decoder
-// (lib/decoder.js) and its words (lib/words.js), and the written form (lib/numbers.js)
+// (lib/decoder.js) and its words (lib/words.js), and the written form (lib/numbers.js) - the model in code
+// (lib/models/)
 
+import {Decoder, phraseModel} from './decoder.js';
+import {SAMPLE_RATE, logMel} from './features.js';
 import {addWords, parseWords} from './words.js';
-import {Decoder} from './decoder.js';
 import {Hearer} from './model.js';
-import {logMel} from './features.js';
+import {networkModel} from './models/networkModel.js';
+import {resample} from './resample.js';
+import {wordModel} from './models/wordModel.js';
 import {writtenText} from './numbers.js';
 
-export {BANDS, SAMPLE_RATE, logMel} from './features.js';
-export {Decoder, PHONES, phraseModel} from './decoder.js';
-export {Hearer, parseSafetensors} from './model.js';
-export {addWords, encodeWords, parseWords} from './words.js';
-export {writtenText} from './numbers.js';
+export {PHONES, phraseModel} from './decoder.js';
+export {Resampler} from './resample.js';
+export {SAMPLE_RATE} from './features.js';
 
 
-// A file's bytes - a Uint8Array, or an ArrayBuffer (fetch's arrayBuffer())
-function fileBytes(bytes, name) {
-    if (bytes instanceof ArrayBuffer) {
-        return new Uint8Array(bytes);
-    }
-    if (!(bytes instanceof Uint8Array)) {
-        throw new TypeError(`PicoHear: the ${name} file's bytes are a Uint8Array or an ArrayBuffer`);
+// A model module's bytes (base64 - its line breaks ignored)
+function modelBytes(base64) {
+    const binary = atob(base64.replace(/\s+/gu, ''));
+    const bytes = new Uint8Array(binary.length);
+    for (let ix = 0; ix < binary.length; ix += 1) {
+        bytes[ix] = binary.charCodeAt(ix);
     }
     return bytes;
 }
 
 
 /**
- * Speech to text
+ * An expected phrase with a word that isn't in the word list - its words, each with its phones
+ *
+ * @typedef {Object} Phrase
+ * @property {string} text - Its spoken-form words, lowercase ("transfer fifty dollars")
+ * @property {string} phones - Their phones (PHONES - ARPAbet without stress digits), " | " between words
+ *     ("T R AE N S F ER | F IH F T IY | D AA L ER Z")
+ */
+
+
+/**
+ * Speech to text - the model is built in
  */
 export class PicoHear {
-    /**
-     * @param {Uint8Array|ArrayBuffer} model - The network (model/picohear.safetensors)
-     * @param {Uint8Array|ArrayBuffer} words - The words and language model (model/words.bin)
-     * @throws {Error} A file is truncated, or isn't the file it should be
-     */
-    constructor(model, words) {
-        this.hearer = new Hearer(fileBytes(model, 'model'));
-        this.words = parseWords(fileBytes(words, 'word'));
-        this.decoder = new Decoder(this.words);
+    #hearer;
+    #words;
+    #general;
+    #decoder;
+    #phones = null;
+    #last = null;
+
+    constructor() {
+        this.#hearer = new Hearer(modelBytes(networkModel));
+        this.#words = parseWords(modelBytes(wordModel));
+        this.#general = new Decoder(this.#words);
+        this.#decoder = this.#general;
     }
 
 
     /**
-     * Favor a site's expected phrases (its commands), in place of any before: their words not in the word list are
-     * added (lib/words.js's addWords), and the language model favors the phrases (lib/decoder.js's Decoder.expect)
+     * Favor expected phrases - a site's commands, say - in place of any before. A word not in the word list is added.
      *
-     * @param {Object} model - The phrases' model (lib/decoder.js's phraseModel - made when the site is built)
-     * @param {number} [weight] - The phrases' share of the language model (Decoder.expect's)
-     * @throws {Error} A phrase has a phone that isn't one of PHONES, or the weight isn't from 0 to 1 - the phrases before
-     *     are kept
+     * @param {Array<string|Phrase>|Object} phrases - The phrases: each its spoken-form words ("go back", "show page
+     *     two" - any case), each in the word list - or its words and their phones; or their model (phraseModel's, made
+     *     ahead - a site's build, say). None ([]) expects nothing.
+     * @param {Object} [options]
+     * @param {number} [options.weight=0.97] - The phrases' share of the language model, from 0 up to (not including) 1
+     *     (more finds more of them, and hears more speech that isn't one as one)
+     * @throws {Error} A phrase's word isn't in the word list (give its phones), or its phones aren't PHONES - the phrases
+     *     before are kept
+     * @throws {RangeError} The weight isn't from 0 up to 1
      */
-    expect(model, weight) {
-        const decoder = new Decoder(addWords(this.words, model.words));
+    expect(phrases, {weight = 0.97} = {}) {
+        const model = Array.isArray(phrases) ? phraseModel(phrases.map((phrase) => this.#phrase(phrase))) : phrases;
+        if (typeof model?.words !== 'object' || !Array.isArray(model.pairs)) {
+            throw new TypeError("PicoHear: the phrases are a list, or their model (phraseModel's)");
+        }
+        const decoder = new Decoder(addWords(this.#words, model.words));
         decoder.expect(model, weight);
-        this.decoder = decoder;
+        this.#decoder = model.pairs.length === 0 ? this.#general : decoder;
+    }
+
+    // An expected phrase, with its phones - a string's from the word list
+    #phrase(phrase) {
+        if (typeof phrase !== 'string') {
+            return phrase;
+        }
+        this.#phones ??= new Map(this.#words.words.map((word, ix) => [word, this.#words.phones[ix]]));
+        const words = phrase.toLowerCase().split(/\s+/u).filter((word) => word !== '');
+        const missing = words.filter((word) => !this.#phones.has(word));
+        if (missing.length > 0) {
+            const quoted = missing.map((word) => `"${word}"`).join(', ');
+            throw new Error(`PicoHear: the phrase "${phrase}" has words that aren't in the word list (${quoted}) - give its phones`);
+        }
+        return {'text': words.join(' '), 'phones': words.map((word) => this.#phones.get(word)).join(' | ')};
     }
 
 
     /**
-     * The text of an utterance
+     * The text of an utterance - a whole one, after a voice detector hears its end. Hearing the same audio again
+     * (unchanged - as general speech, after its expected phrases) reuses the network's work.
      *
-     * @param {Float32Array} audio - The utterance's 16 kHz samples, from -1 to 1
-     * @param {Object} [options] - The decoder's options (lib/decoder.js's Decoder.decode)
-     * @returns {string} The text - the words (lowercase, as the word list and phrases have them - filler sounds too:
+     * @param {Float32Array} audio - The utterance's samples, from -1 to 1
+     * @param {Object} [options]
+     * @param {number} [options.sampleRate=16000] - The audio's sample rate (Hz), from 8000 to 192000 - it's heard at 16
+     *     kHz
+     * @param {boolean} [options.expected=true] - Favor the expected phrases (expect's) - false hears general speech (a
+     *     message, dictated)
+     * @returns {string} The text - the words (lowercase, as the word list and the phrases have them - filler sounds too:
      *     "um", "hmm"), numbers as digits
      * @throws {TypeError} The audio isn't a Float32Array
-     * @throws {RangeError} A sample isn't a finite number
+     * @throws {RangeError} A sample isn't a finite number, or the sample rate isn't from 8000 to 192000
      */
-    transcribe(audio, options) {
+    transcribe(audio, {sampleRate = SAMPLE_RATE, expected = true} = {}) {
         if (!(audio instanceof Float32Array)) {
-            throw new TypeError('PicoHear: the audio is a Float32Array of 16 kHz samples');
+            throw new TypeError('PicoHear: the audio is a Float32Array');
         }
-        const {frames, count} = logMel(audio);
-        return writtenText(this.decoder.decode(this.hearer.logProbs(frames, count), options).join(' '));
+        if (typeof sampleRate !== 'number' || !(sampleRate >= 8000 && sampleRate <= 192000)) {
+            throw new RangeError(`PicoHear: the sample rate is ${sampleRate}, not from 8000 to 192000`);
+        }
+
+        // The network's phone log-probabilities - the last utterance's are kept
+        const last = this.#last;
+        const same = last !== null && last.sampleRate === sampleRate && last.audio.length === audio.length &&
+            last.audio.every((sample, ix) => sample === audio[ix]);
+        if (!same) {
+            const {frames, count} = logMel(sampleRate === SAMPLE_RATE ? audio : resample(audio, sampleRate));
+            this.#last = {'audio': audio.slice(), sampleRate, 'logProbs': this.#hearer.logProbs(frames, count)};
+        }
+        return writtenText((expected ? this.#decoder : this.#general).decode(this.#last.logProbs).join(' '));
     }
 }

@@ -2,8 +2,8 @@
 // lib/listener.js)
 //
 // Messages in:
-//   {type: 'load', picohearUrl, modelUrl, wordsUrl, commandsUrl} - PicoHear's module, its network and word files, and the
-//     compiled commands
+//   {type: 'load', commands, picohear, stopCommands} - the compiled commands, PicoHear's module URL (null - imported by
+//     name: a bundler's), and the stop commands' IDs (lib/listener.js)
 //   {type: 'start', port, sampleRate} - audio blocks arrive on the port (from the capture audio worklet)
 //   {type: 'stop'}
 //   {type: 'context', id, question} - the current page's command ID (its child commands become active), and the question
@@ -14,18 +14,17 @@
 //   (context, hold, saying, and dictation while the model loads apply once it has)
 //   {type: 'dictation', commands} - dictation is open (commands - the IDs of the commands that may act), or not (null)
 // Messages out:
-//   {type: 'progress', loaded, total}, {type: 'loaded', bytes, ms, commands: [{id, parent}]}
+//   {type: 'loaded', ms}
 //   {type: 'level'}, {type: 'speech'}, {type: 'transcript'} - see lib/listener.js
 //   {type: 'error', message}
 import {Listener, SAMPLE_RATE} from './listener.js';
 import {CommandChooser} from './chooser.js';
-import {Hearing} from './hearing.js';
-import {Resampler} from './audio.js';
 
 let listener = null;
 let ready = null;
 let port = null;
 let resampler = null;
+let Resampler = null;
 
 
 globalThis.onmessage = async ({data}) => {
@@ -63,58 +62,25 @@ globalThis.onmessage = async ({data}) => {
 };
 
 
-async function load({picohearUrl, modelUrl, wordsUrl, commandsUrl}) {
+async function load({commands, picohear, stopCommands}) {
     const start = performance.now();
-    const [[model, words], commands, picohear] = await Promise.all([
-        fetchFiles([modelUrl, wordsUrl]),
-        import(commandsUrl).then((module) => module.default),
-        import(picohearUrl)
-    ]);
 
-    // The hearing favors the site's phrases - but not in dictation
-    const hearer = new Hearing(picohear, model, words, commands.expect);
-    listener = new Listener(hearer, new CommandChooser(commands), {'post': (message) => globalThis.postMessage(message)});
+    // PicoHear - its model is in its code; the hearing favors the site's phrases (but not in dictation)
+    let module;
+    try {
+        module = await (picohear === null ? import('picohear') : import(picohear));
+    } catch (error) {
+        throw new Error(
+            `Could not import PicoHear - ${error.message} (a page without a bundler maps "picohear" in its import map)`, {'cause': error}
+        );
+    }
+    ({Resampler} = module);
+    const hearer = new module.PicoHear();
+    hearer.expect(commands.expect);
+    const post = (message) => globalThis.postMessage(message);
+    listener = new Listener(hearer, new CommandChooser(commands), {stopCommands, post});
 
     // Warm up the JIT with a second of quiet audio
     hearer.transcribe(new Float32Array(SAMPLE_RATE).map((zero, ix) => 0.001 * Math.sin(ix / 7)));
-    globalThis.postMessage({
-        'type': 'loaded', 'bytes': model.length + words.length, 'ms': performance.now() - start,
-        'commands': commands.commands.map(({id, parent}) => ({id, parent}))
-    });
-}
-
-
-// Fetch files at once, posting their progress together - each file's bytes
-function fetchFiles(urls) {
-    const loaded = urls.map(() => 0);
-    const totals = urls.map(() => 0);
-    const sum = (values) => values.reduce((total, value) => total + value, 0);
-    return Promise.all(urls.map(async (url, index) => {
-        const response = await fetch(url);
-        if (!response.ok) {
-            throw new Error(`Could not load ${url} (${response.status})`);
-        }
-
-        // The total is unknown (0) unless every file's size is known - and smaller than what loads if the server
-        // compressed a file (Content-Length is then the compressed size)
-        totals[index] = Number(response.headers.get('Content-Length') ?? 0);
-        const reader = response.body.getReader();
-        const chunks = [];
-        for (;;) {
-            const {done, value} = await reader.read();
-            if (done) {
-                break;
-            }
-            chunks.push(value);
-            loaded[index] += value.length;
-            globalThis.postMessage({'type': 'progress', 'loaded': sum(loaded), 'total': totals.includes(0) ? 0 : sum(totals)});
-        }
-        const bytes = new Uint8Array(loaded[index]);
-        let offset = 0;
-        for (const chunk of chunks) {
-            bytes.set(chunk, offset);
-            offset += chunk.length;
-        }
-        return bytes;
-    }));
+    post({'type': 'loaded', 'ms': performance.now() - start});
 }

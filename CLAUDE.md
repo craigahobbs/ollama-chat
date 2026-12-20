@@ -8,7 +8,9 @@ Ollama Chat is a conversational AI chat client for local LLMs via [Ollama](https
 a Python WSGI back-end serving a client-rendered JavaScript front-end (ES modules, no bundler). The
 browser loads `index.html`, whose import map points `bare-script/`, `element-model/`, `markdown-up/`,
 and `picovox` at the [MarkdownUp](https://github.com/craigahobbs/markdown-up) statics that `chisel`
-serves at `/markdown-up/`; the front-end talks to the back-end through the JSON API. The front-end
+serves at `/markdown-up/`, and `picohear` at the vendored PicoHear (voice-commands' worker, which has no
+import map, imports it by the URL the page's map gives); the front-end talks to the back-end through the
+JSON API. The front-end
 has voice control and a conversation mode - speech recognition ([voice-commands](https://github.com/craigahobbs/voice-commands)
 with PicoHear) and speech synthesis (PicoVox), in the page.
 
@@ -96,27 +98,29 @@ back-end's statics.
   so a page's commands, those of its links and buttons, are active only there. Starting a new
   conversation (`chat`) is under `startPages`, above `homePage` and the variables page's context, the two
   pages with a Start Conversation link or button. "Stop" said over a spoken reply stops it and does
-  nothing else - the stop, cancel, and stop reading commands (`replyStopCommands`), matched again in the
-  conversation page's context (`stopChooser`), since the reply's words, help's "stop" among them, are
-  taken out of what's heard over it; the command that follows doesn't act (`hushed`). Reading aloud tells
+  nothing else - the stop, cancel, and stop reading commands (`replyStopCommands`, voice-commands'
+  `stopCommands`: over the page's speech they act on any page, even when the reply says their words, as
+  help says "stop"); their choice doesn't act (`hushed`). Reading aloud tells
   the voice commands the sentence being read and the one before it (`readingText`), not the whole
   response, so a command isn't taken for its echo because the response has its words.
 - `commands.json` is the voice commands' choice and match model, compiled by voice-commands' compiler to
   `voice/commands.js`; `test/voice-dev.json` is its development cases. Change them with voice-commands'
   voice-match-model skill (`../voice-commands/.claude/skills/voice-match-model/SKILL.md`) and validate
   with `node ../voice-commands/tools/validate.js test/voice-dev.json --commands=commands.json`. A phrase
-  has one owner across all pages, so a page whose button says another command's words maps that command
-  to its action - the variables page's "Start Conversation" is `chat`.
+  has one owner among the commands active together (a page's, those of the pages above it, and the
+  top-level ones), so a page whose button says the words of a command active there maps that command to
+  its action - the variables page's "Start Conversation" is `chat`.
 - `voice/` is vendored (in git - neither is published): voice-commands' library and PicoHear (library,
-  model, licenses), copied from the sibling checkouts by `make voice` (in the front-end), which also
+  its model in code - `lib/models/` - the model card, and licenses), copied from the sibling checkouts by `make voice` (in the front-end), which also
   compiles the commands. Run it after changing `commands.json` or either sibling. The build doesn't need
   the siblings.
 - `ollamaChat.smd` is the [schema-markdown](https://github.com/craigahobbs/schema-markdown) type model.
   It defines both the API request/response types (validated server-side in `app.py`) and the
   `OllamaChatConfig` file format. Adding or changing an endpoint means editing the `.smd` and `app.py`
   together.
-- `app.py` serves `index.html`, `ollamaChat.css`, `responses.json`, and every module and model file under
-  `lib/` and `voice/` (not the vendored licenses); `pyproject.toml`'s package data lists them. Statics are
+- `app.py` serves `index.html`, `ollamaChat.css`, `responses.json`, and every module under `lib/` and
+  `voice/` (the speech model's too - not the vendored licenses or the model card); `pyproject.toml`'s
+  package data lists them. Statics are
   read when the app starts - restart a running server to see front-end changes.
 
 ## Model metadata (`static/models/`)

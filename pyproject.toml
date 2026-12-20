@@ -48,7 +48,7 @@ packages = [
     "ollama_chat.static.voice",
     "ollama_chat.static.voice.picohear",
     "ollama_chat.static.voice.picohear.lib",
-    "ollama_chat.static.voice.picohear.model"
+    "ollama_chat.static.voice.picohear.lib.models"
 ]
 
 [tool.setuptools.package-data]
@@ -57,4 +57,4 @@ packages = [
 "ollama_chat.static.voice" = ["commands.js", "voice-commands/LICENSE", "voice-commands/lib/*.js"]
 "ollama_chat.static.voice.picohear" = ["LICENSE"]
 "ollama_chat.static.voice.picohear.lib" = ["*.js"]
-"ollama_chat.static.voice.picohear.model" = ["README.md", "picohear.safetensors", "words.bin"]
+"ollama_chat.static.voice.picohear.lib.models" = ["*.js", "README.md"]

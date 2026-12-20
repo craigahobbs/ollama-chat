@@ -316,19 +316,23 @@ FakePlayback.last = null;
 
 /**
  * The fake voice commands (voice-commands' VoiceCommands) - an event target whose methods are recorded, and whose
- * questions and dictations are answered with answer() and dictated()
+ * questions and dictations are answered with answer() and dictated(), or closed with closeQuestion() and
+ * closeDictation() (a timeout, a command)
  *
  * @property {Array} calls - The method calls - [name, ...args]
  */
 export class FakeVoiceCommands extends EventTarget {
-    constructor(options) {
+    constructor(commands, options) {
         super();
+        this.commands = commands;
         this.options = options;
         this.calls = [];
         this.listening = false;
         this.question = null;
-        this.dictating = null;
+        this.dictating = false;
         this.context = null;
+        this.resolveQuestion = null;
+        this.resolveDictation = null;
         FakeVoiceCommands.last = this;
     }
 
@@ -350,8 +354,7 @@ export class FakeVoiceCommands extends EventTarget {
     stop() {
         this.calls.push(['stop']);
         this.listening = false;
-        this.closeQuestion(null);
-        this.closeDictation(null);
+        this.cancel();
         this.emit('state', {'state': 'off', 'message': null});
     }
 
@@ -368,9 +371,20 @@ export class FakeVoiceCommands extends EventTarget {
     ask(question, {after = null} = {}) {
         this.calls.push(['ask', question, after !== null]);
         return new Promise((resolve) => {
-            this.question = {'id': question, resolve};
+            this.question = question;
+            this.resolveQuestion = resolve;
             this.emit('question', {'open': true});
         });
+    }
+
+    // What can be said - the context, and the open question
+    help() {
+        return `help ${this.context}${this.question !== null ? ` ${this.question}` : ''}`;
+    }
+
+    cancel() {
+        this.closeQuestion(null);
+        this.closeDictation(null);
     }
 
     // Answer the open question (a click) - false if there's none
@@ -383,11 +397,10 @@ export class FakeVoiceCommands extends EventTarget {
         return true;
     }
 
-    closeQuestion(id) {
-        const {question} = this;
-        if (question !== null) {
+    closeQuestion(answer) {
+        if (this.question !== null) {
             this.question = null;
-            question.resolve(id);
+            this.resolveQuestion(answer);
             this.emit('question', {'open': false});
         }
     }
@@ -395,7 +408,8 @@ export class FakeVoiceCommands extends EventTarget {
     dictate({commands = null, after = null} = {}) {
         this.calls.push(['dictate', commands, after !== null]);
         return new Promise((resolve) => {
-            this.dictating = {resolve};
+            this.dictating = true;
+            this.resolveDictation = resolve;
         });
     }
 
@@ -405,8 +419,8 @@ export class FakeVoiceCommands extends EventTarget {
     }
 
     // Give the open dictation typed text - false if there's none
-    dictation(text) {
-        if (this.dictating === null) {
+    answerDictation(text) {
+        if (!this.dictating) {
             return false;
         }
         this.closeDictation({text, 'source': 'click'});
@@ -414,10 +428,9 @@ export class FakeVoiceCommands extends EventTarget {
     }
 
     closeDictation(result) {
-        const {dictating} = this;
-        if (dictating !== null) {
-            this.dictating = null;
-            dictating.resolve(result);
+        if (this.dictating) {
+            this.dictating = false;
+            this.resolveDictation(result);
         }
     }
 }
@@ -449,8 +462,8 @@ export class FakeResponses {
 
 
 /**
- * The fake voice modules' import function (see importVoice) - the fake voice commands and spoken replies, the fake
- * spoken help, and the real command matching and compiled commands
+ * The fake voice modules' import function (see importVoice) - the fake voice commands, spoken replies, and spoken help,
+ * and the real compiled commands
  *
  * @param {?string} [error = null] - If non-null, the import fails with this message
  * @returns {function} The import function
@@ -460,15 +473,11 @@ export function fakeModules(error = null) {
         if (error !== null) {
             throw new Error(error);
         }
-        const [{CommandChooser}, {'default': commands}] = await Promise.all([
-            import('../voice/voice-commands/lib/chooser.js'),
-            import('../voice/commands.js')
-        ]);
+        const {'default': commands} = await import('../voice/commands.js');
         return {
             'VoiceCommands': FakeVoiceCommands,
             'Responses': FakeResponses,
-            'spokenHelp': (compiled, {context, question = null}) => `help ${context}${question !== null ? ` ${question}` : ''}`,
-            CommandChooser,
+            'spokenHelp': (compiled, {context}) => `help ${context}`,
             commands
         };
     };

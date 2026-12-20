@@ -43,21 +43,20 @@ help:
 	@echo '            [voice]'
 
 
-# The voice files (voice/) - voice-commands' library, and PicoHear (its library and model), copied from their checkouts
-# beside this repository (neither is published), and the commands (commands.json) compiled with voice-commands' compiler
+# The voice files (voice/) - voice-commands' library, and PicoHear's (its model in its code, and the model card), copied
+# from their checkouts beside this repository (neither is published), and the commands (commands.json) compiled with
+# voice-commands' compiler
 VOICE_COMMANDS_DIR ?= ../../../../voice-commands
 PICOHEAR_DIR ?= ../../../../picohear
-VOICE_COMMANDS_LIB := audio.js capture.js chooser.js hearing.js listener.js responses.js voice.js worker.js
-PICOHEAR_MODEL := picohear.safetensors words.bin README.md
 
 .PHONY: voice
 voice:
 	$(MAKE) -C $(VOICE_COMMANDS_DIR) build/npm.build
 	rm -rf voice/voice-commands voice/picohear voice/commands.js
-	mkdir -p voice/voice-commands/lib voice/picohear/lib voice/picohear/model
-	cp $(addprefix $(VOICE_COMMANDS_DIR)/lib/,$(VOICE_COMMANDS_LIB)) voice/voice-commands/lib/
+	mkdir -p voice/voice-commands/lib voice/picohear/lib/models
+	cp $(VOICE_COMMANDS_DIR)/lib/*.js voice/voice-commands/lib/
 	cp $(VOICE_COMMANDS_DIR)/LICENSE voice/voice-commands/
 	cp $(PICOHEAR_DIR)/lib/*.js voice/picohear/lib/
-	cp $(addprefix $(PICOHEAR_DIR)/model/,$(PICOHEAR_MODEL)) voice/picohear/model/
+	cp $(PICOHEAR_DIR)/lib/models/*.js $(PICOHEAR_DIR)/lib/models/README.md voice/picohear/lib/models/
 	cp $(PICOHEAR_DIR)/LICENSE voice/picohear/
 	$(NODE_SHELL) node $(VOICE_COMMANDS_DIR)/tools/compileCommands.js commands.json voice/commands.js

@@ -94,12 +94,10 @@ def _start_response_xorigin(start_response, status, headers):
 
 
 _CONTENT_TYPES = {
-    '.bin': 'application/octet-stream',
     '.css': 'text/css; charset=utf-8',
     '.html': 'text/html; charset=utf-8',
     '.js': 'text/javascript; charset=utf-8',
-    '.json': 'application/json; charset=utf-8',
-    '.safetensors': 'application/octet-stream'
+    '.json': 'application/json; charset=utf-8'
 }
 
 
@@ -107,7 +105,8 @@ _CONTENT_TYPES = {
 _STATIC_FILES = importlib.resources.files('ollama_chat.static')
 
 
-# Yield the static file names in a front-end directory - its modules and the speech model files (not their licenses)
+# Yield the static file names in a front-end directory - its modules (the speech model's too - not the vendored licenses
+# or the model card)
 def _static_files(static_dir):
     for item in sorted(_STATIC_FILES.joinpath(static_dir).iterdir(), key=lambda item: item.name):
         filename = f'{static_dir}/{item.name}'
