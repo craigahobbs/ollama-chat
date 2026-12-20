@@ -87,6 +87,13 @@ export class ConversationPage extends Page {
     }
 
 
+    // Voice help's first words - with a message in the prompt, how to send it
+    voiceHelp() {
+        const message = this.promptElement()?.value.trim() ?? '';
+        return message !== '' ? this.app.voice.reply('sendHelp') : null;
+    }
+
+
     async render() {
         const {app, args, id} = this;
 

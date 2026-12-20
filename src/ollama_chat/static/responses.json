@@ -21,6 +21,7 @@
         "removed": "Removed.",
         "nothingToSave": "There's nothing to save.",
         "nothingToSend": "There's nothing to send here.",
+        "sendHelp": "To send your message, say send it.",
         "nothingToCancel": "There's nothing to cancel.",
         "nothingToStop": "There's nothing to stop.",
         "noConversation": "Start a conversation first.",

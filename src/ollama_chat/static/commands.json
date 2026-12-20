@@ -167,14 +167,14 @@
             {"id": "deleteThisConversation", "description": "on a conversation, delete the conversation (it asks first)", "examples": ["delete this conversation"], "phrases": [
                 "(delete | remove) (this | the) <conv>"
             ]},
-            {"id": "conversationMode", "description": "on a conversation, start conversation mode - talk with the model, its responses read aloud", "help": "start conversation mode", "examples": ["start conversation mode"], "phrases": [
+            {"id": "conversationMode", "description": "on a conversation, start conversation mode - talk with the model, its responses read aloud", "help": "start or end conversation mode", "examples": ["start conversation mode"], "phrases": [
                 "(start | begin | turn on | enter | switch to) conversation mode",
                 "conversation mode [on]",
                 "let's (talk | have a conversation)",
                 "talk (to | with) (me | you)",
                 "(start | have) a (voice | spoken) conversation"
             ]},
-            {"id": "endConversation", "description": "on a conversation, end conversation mode", "help": "end conversation mode", "examples": ["end conversation mode"], "phrases": [
+            {"id": "endConversation", "description": "on a conversation, end conversation mode", "examples": ["end conversation mode"], "phrases": [
                 "(end | stop | exit | leave | turn off | quit) conversation mode",
                 "conversation mode off",
                 "end the conversation",

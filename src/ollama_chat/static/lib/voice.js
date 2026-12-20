@@ -432,9 +432,12 @@ export class VoiceControl {
                 window.history.back();
                 return null;
             },
-            'help': () => this.modules.spokenHelp(
-                this.modules.commands, {'context': app.page.voiceContext, 'question': this.voice.question?.id ?? null}
-            ),
+            'help': () => {
+                const question = this.voice.question?.id ?? null;
+                const help = this.modules.spokenHelp(this.modules.commands, {'context': app.page.voiceContext, question});
+                const first = question === null ? (app.page.voiceHelp?.() ?? null) : null;
+                return first !== null ? `${first} ${help}` : help;
+            },
             'scrollUp': scroll(() => window.scrollBy(0, -0.8 * window.innerHeight)),
             'scrollDown': scroll(() => window.scrollBy(0, 0.8 * window.innerHeight)),
             'scrollTop': scroll(() => window.scrollTo(0, 0)),
@@ -646,8 +649,8 @@ export class VoiceControl {
 
 
     /**
-     * The read aloud playback changed - the voice commands are told what it's saying (so its echo is taken out of what's
-     * heard). In conversation mode, it listens again once the response is read to its end (or the reading is
+     * The read aloud playback changed - the voice commands are told what it's reading (so its echo is taken out of
+     * what's heard). In conversation mode, it listens again once the response is read to its end (or the reading is
      * stopped); if the reading catches up with the response as it's generated, it reads on as it grows.
      */
     readAloudChanged() {
@@ -666,10 +669,11 @@ export class VoiceControl {
     }
 
 
-    // Tell the voice commands what the playback is saying while it plays (its text, as it grows) - until it stops
+    // Tell the voice commands what the playback is reading while it plays (the sentence being read, and the one before
+    // it - not all of its text, whose words a command may share) - until it stops
     readAloudSpeaking(playing) {
         const {reading, voice} = this;
-        const {text} = this.app.readAloud;
+        const text = playing ? this.app.readAloud.readingText() : null;
         if (playing && voice !== null && reading?.text !== text) {
             let {done, finished} = reading ?? {};
             finished ??= new Promise((resolve) => {

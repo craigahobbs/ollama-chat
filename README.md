@@ -185,8 +185,10 @@ numbered, so you can say, for example:
 - anywhere: "go home", "go back", "scroll down", "scroll to the top", "start a new conversation",
   "dictate a message", "send it", or "stop listening" (to turn off voice control)
 
-You can talk over a spoken reply or a response being read aloud - a command acts at once. If the page
-hears itself on your speakers, use headphones.
+You can talk over a spoken reply or a response being read aloud - a command acts at once. But a
+command the page is saying is taken for its own voice ("send it" while help lists it) - say it when
+the reply ends. With a message in the prompt, help starts with how to send it. If the page hears
+itself on your speakers, use headphones.
 
 
 ### Conversation Mode

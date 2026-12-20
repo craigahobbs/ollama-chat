@@ -823,6 +823,15 @@ test('voice reading aloud tells the voice commands what it says', async () => {
     await runTimers(win);
     assert.equal(voiceCalls(voice, 'speaking').length, 2);
 
+    // It reads on - the sentence being read, and the one before it (not all of the text)
+    exchanges[0].model = 'Hello there, friend\n\nHow are you?\n\nFine, thanks.';
+    await runTimers(win);
+    FakePlayback.last.next();
+    FakePlayback.last.next();
+    assert.deepEqual(voiceCalls(voice, 'speaking').slice(2), [
+        ['speaking', 'Hello there, friend How are you?'], ['speaking', 'How are you? Fine, thanks.']
+    ]);
+
     // It stops - the speech is finished
     let done = false;
     finished.then(() => {
@@ -834,7 +843,24 @@ test('voice reading aloud tells the voice commands what it says', async () => {
     assert.equal(app.voice.reading, null);
     generating = false;
     await runTimers(win);
-    assert.equal(voiceCalls(voice, 'speaking').length, 2);
+    assert.equal(voiceCalls(voice, 'speaking').length, 4);
+});
+
+
+test('voice help on a conversation - with a message to send, how to send it first', async () => {
+    const {win, app} = await voiceApp({'getConversation': null}, '#view=chat');
+    await voiceOn(app);
+
+    // No message - the page's help
+    assert.deepEqual(await choose(win, 'help'), ['help chat']);
+
+    // A message - how to send it, first
+    win.window.document.getElementById('ollama-chat-prompt').value = ' What is the capital of France? ';
+    assert.deepEqual(await choose(win, 'help'), ['sendHelp help chat']);
+
+    // An unknown conversation - no prompt
+    await navigate(win, '#id=missing&view=chat');
+    assert.deepEqual(await choose(win, 'help'), ['help chat']);
 });
 
 
@@ -1261,8 +1287,8 @@ test('voice spoken help - the page\'s commands, then those that work anywhere (n
     const anywhere = 'dictate a message, send it, scroll up or down, scroll to the top or bottom, go back, or stop listening.';
     assert.equal(
         help('chat'),
-        'Here you can read the response aloud, stop the response, regenerate the response, start conversation mode, or end ' +
-            `conversation mode. And anywhere, you can go home, ${anywhere}`
+        'Here you can read the response aloud, stop the response, regenerate the response, or start or end conversation mode. ' +
+            `And anywhere, you can go home, ${anywhere}`
     );
     assert.equal(
         help('home'),

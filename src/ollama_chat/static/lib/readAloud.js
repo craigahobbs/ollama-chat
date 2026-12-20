@@ -187,6 +187,17 @@ export class ReadAloud {
 
 
     /**
+     * The text being read - the sentence being read, and the one before it (its echo may be heard as the next starts)
+     *
+     * @returns {string} The text
+     */
+    readingText() {
+        const {sentences, index} = this.voice.sentences();
+        return sentences.slice(Math.max(0, index - 1), index + 1).map(({text}) => text).join(' ');
+    }
+
+
+    /**
      * Highlight the sentence being read, in its text on the page (the page's readAloudElement), if the browser can (it
      * has the CSS Custom Highlight API) - not once the complete text has been read to its end. As the playback plays on
      * into another sentence, the page follows it - if the sentence that was highlighted is in the window (the page isn't

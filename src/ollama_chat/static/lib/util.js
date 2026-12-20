@@ -302,6 +302,7 @@ export function parseDate(text) {
  * - voiceActions() - optional - the page's voice actions: by command ID, each a function of the command's values that
  *   returns what to say (or null), or a promise of it
  * - dictationInput() - optional - the input that dictation goes into, if none has had the focus
+ * - voiceHelp() - optional - what voice help says first (or null), before the page's commands
  * - readAloudChanged() - optional - the read aloud playback started, stopped, or closed
  * - readAloudElement(key) - optional - the element of the text that the read aloud playback (by its key) reads, if it's
  *   on the page - its sentence is highlighted
