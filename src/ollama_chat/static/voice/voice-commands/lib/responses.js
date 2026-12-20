@@ -17,7 +17,8 @@
 //   or year-month-day ("2027-01-01") for once.
 // - The person's chosen styles come first, in order, then the styles on today, in the file's order, then the base.
 //
-// Keep responses short: the page doesn't listen while it speaks (maxWords, 15 by default - about five seconds).
+// Keep responses short (maxWords, 15 by default - about five seconds): a person waits for a reply to end, and what they
+// say over it is heard less well.
 
 
 const PLACEHOLDER = /\{(\w+)\}/g;
@@ -72,7 +73,12 @@ export function checkResponses(model, maxWords = 15) {
             problems.push(`${where} must be a text or a list of texts`);
             return false;
         }
+        const said = new Set();
         for (const text of texts(response)) {
+            if (said.has(text)) {
+                problems.push(`${where} has the text "${text}" twice`);
+            }
+            said.add(text);
             const words = text.trim().split(/\s+/).filter(Boolean).length;
             if (words === 0) {
                 problems.push(`${where} has an empty text`);
@@ -133,7 +139,7 @@ export function checkResponses(model, maxWords = 15) {
             continue;
         }
         for (const [key, response] of Object.entries(style.responses)) {
-            if (!(key in model.responses)) {
+            if (!Object.hasOwn(model.responses, key)) {
                 problems.push(`${name} overrides "${key}", which isn't a base response`);
             } else if (checkResponse(`${name}'s "${key}"`, response) && base.has(key)) {
                 for (const value of valueNames(response)) {
@@ -158,9 +164,10 @@ export class Responses {
      * @param {string[]} [options.styles = []] - The person's chosen styles' ids, first first
      * @param {?Date} [options.date = null] - The date that decides the dated styles (null for today)
      * @param {function(): number} [options.random = Math.random] - The random numbers that choose among a response's texts
+     * @param {number} [options.maxWords = 15] - The most words in a response's text (checkResponses')
      */
-    constructor(model, {styles = [], date = null, random = Math.random} = {}) {
-        const problems = checkResponses(model);
+    constructor(model, {styles = [], date = null, random = Math.random, maxWords = 15} = {}) {
+        const problems = checkResponses(model, maxWords);
         if (problems.length > 0) {
             throw new Error(`Invalid responses: ${problems.join('; ')}`);
         }
@@ -211,16 +218,16 @@ export class Responses {
      * @throws {Error} The key is unknown, or a value is missing
      */
     text(key, values = {}) {
-        if (!(key in this.model.responses)) {
+        if (!Object.hasOwn(this.model.responses, key)) {
             throw new Error(`Unknown response "${key}"`);
         }
-        const style = this.active().map((id) => this.byId.get(id)).find((active) => key in active.responses);
+        const style = this.active().map((id) => this.byId.get(id)).find((active) => Object.hasOwn(active.responses, key));
         const choices = texts(style ? style.responses[key] : this.model.responses[key]);
         const fresh = choices.length > 1 ? choices.filter((text) => text !== this.last.get(key)) : choices;
         const text = fresh[Math.floor(this.random() * fresh.length)];
         this.last.set(key, text);
         const said = text.replace(PLACEHOLDER, (match, name) => {
-            if (values[name] === undefined) {
+            if (!Object.hasOwn(values, name) || values[name] === undefined) {
                 throw new Error(`The response "${key}" needs the value "${name}"`);
             }
             return `${values[name]}`;

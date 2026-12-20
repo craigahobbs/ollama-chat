@@ -64,6 +64,9 @@ export function phraseModel(phrases) {
     for (const {text, phones} of phrases) {
         const groups = phones.split(' | ');
         const path = ['', ...text.split(' '), ''];
+        if (path.length - 2 !== groups.length || path.slice(1, -1).includes('')) {
+            throw new Error(`PicoHear: the phrase "${text}" isn't its words, each with its phones ("${phones}")`);
+        }
         for (let ix = 1; ix < path.length; ix += 1) {
             if (ix < path.length - 1) {
                 words[path[ix]] ??= groups[ix - 1];
@@ -80,11 +83,11 @@ export function phraseModel(phrases) {
 
 
 /**
- * The decoder - a word list, each word's phones, and a bigram language model (lib/words.js's parseWords of tools/words.js's file)
+ * The decoder - a word list, each word's phones, and a bigram language model (parseWords of model/words.bin)
  */
 export class Decoder {
     /**
-     * @param {Object} words - {words, phones, unigrams, backoffs, bigrams}, as tools/words.js writes them
+     * @param {Object} words - {words, phones, unigrams, backoffs, bigrams}, as parseWords returns them
      */
     constructor(words) {
         this.words = words.words;
@@ -108,6 +111,9 @@ export class Decoder {
             let node = 0;
             for (const phone of phones.split(' ')) {
                 const phoneClass = classes.get(phone);
+                if (phoneClass === undefined) {
+                    throw new Error(`PicoHear: "${this.words[word]}" has a phone that isn't one of PHONES ("${phones}")`);
+                }
                 let child = this.children[node].get(phoneClass);
                 if (child === undefined) {
                     child = this.children.length;
@@ -141,17 +147,22 @@ export class Decoder {
 
     /**
      * Favor expected phrases (a site's commands): the language model becomes a mixture of itself and the phrases' own
-     * bigram model - a phrase's next word is likelier, any other word a little less likely. The look-ahead follows: a
+     * bigram model - a phrase's next word is likelier, and any other word's probability is multiplied by 1 - weight (0.03
+     * by default). The look-ahead follows: a
      * partial word after a context is the better of its general estimate (the general model's share of it) and its
      * phrases' next words' at or below it - so a rare expected word ("dollars" after "fifty") isn't pruned before its
      * end.
      *
      * @param {PhraseModel} model - The phrases' model (phraseModel's) - its pairs with a word not in the word list are
      *     skipped
-     * @param {number} [weight=0.97] - The phrases' share of the mixture (chosen on the bank site's commands: more finds
-     *     more commands, and acts on more speech that isn't one)
+     * @param {number} [weight=0.97] - The phrases' share of the mixture, from 0 up to (not including) 1 (chosen on the
+     *     bank site's commands: more finds more commands, and acts on more speech that isn't one)
+     * @throws {RangeError} The weight isn't from 0 up to 1
      */
     expect({pairs}, weight = 0.97) {
+        if (typeof weight !== 'number' || !(weight >= 0 && weight < 1)) {
+            throw new RangeError(`PicoHear: the phrases' weight is ${weight}, not from 0 up to 1`);
+        }
         const index = new Map([...this.words.map((word, ix) => [word, ix]), ['', this.boundary]]);
         const counts = new Map();
         for (const [word, next, count] of pairs) {

@@ -19,17 +19,30 @@ export {addWords, encodeWords, parseWords} from './words.js';
 export {writtenText} from './numbers.js';
 
 
+// A file's bytes - a Uint8Array, or an ArrayBuffer (fetch's arrayBuffer())
+function fileBytes(bytes, name) {
+    if (bytes instanceof ArrayBuffer) {
+        return new Uint8Array(bytes);
+    }
+    if (!(bytes instanceof Uint8Array)) {
+        throw new TypeError(`PicoHear: the ${name} file's bytes are a Uint8Array or an ArrayBuffer`);
+    }
+    return bytes;
+}
+
+
 /**
  * Speech to text
  */
 export class PicoHear {
     /**
-     * @param {Uint8Array} model - The network (train/src/picohear_train/export.py's safetensors file)
-     * @param {Uint8Array} words - The words and language model (tools/words.js's word file)
+     * @param {Uint8Array|ArrayBuffer} model - The network (model/picohear.safetensors)
+     * @param {Uint8Array|ArrayBuffer} words - The words and language model (model/words.bin)
+     * @throws {Error} A file is truncated, or isn't the file it should be
      */
     constructor(model, words) {
-        this.hearer = new Hearer(model);
-        this.words = parseWords(words);
+        this.hearer = new Hearer(fileBytes(model, 'model'));
+        this.words = parseWords(fileBytes(words, 'word'));
         this.decoder = new Decoder(this.words);
     }
 
@@ -40,10 +53,13 @@ export class PicoHear {
      *
      * @param {Object} model - The phrases' model (lib/decoder.js's phraseModel - made when the site is built)
      * @param {number} [weight] - The phrases' share of the language model (Decoder.expect's)
+     * @throws {Error} A phrase has a phone that isn't one of PHONES, or the weight isn't from 0 to 1 - the phrases before
+     *     are kept
      */
     expect(model, weight) {
-        this.decoder = new Decoder(addWords(this.words, model.words));
-        this.decoder.expect(model, weight);
+        const decoder = new Decoder(addWords(this.words, model.words));
+        decoder.expect(model, weight);
+        this.decoder = decoder;
     }
 
 
@@ -52,9 +68,15 @@ export class PicoHear {
      *
      * @param {Float32Array} audio - The utterance's 16 kHz samples, from -1 to 1
      * @param {Object} [options] - The decoder's options (lib/decoder.js's Decoder.decode)
-     * @returns {string} The text - lowercase words, numbers as digits
+     * @returns {string} The text - the words (lowercase, as the word list and phrases have them - filler sounds too:
+     *     "um", "hmm"), numbers as digits
+     * @throws {TypeError} The audio isn't a Float32Array
+     * @throws {RangeError} A sample isn't a finite number
      */
     transcribe(audio, options) {
+        if (!(audio instanceof Float32Array)) {
+            throw new TypeError('PicoHear: the audio is a Float32Array of 16 kHz samples');
+        }
         const {frames, count} = logMel(audio);
         return writtenText(this.decoder.decode(this.hearer.logProbs(frames, count), options).join(' '));
     }

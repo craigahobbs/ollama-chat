@@ -11,30 +11,68 @@
 import {BANDS} from './features.js';
 
 
-// The typed arrays of safetensors dtypes
-const DTYPES = {'F32': Float32Array, 'F16': Float16Array, 'U8': Uint8Array};
+// The typed arrays of safetensors dtypes - float16 is read as its bits, then converted to float32 (not every runtime
+// has Float16Array)
+const DTYPES = {'F32': Float32Array, 'F16': Uint16Array, 'U8': Uint8Array};
+
+
+// A float16's value, from its bits
+function halfValue(bits) {
+    const exponent = (bits >> 10) & 0x1f;
+    const fraction = bits & 0x3ff;
+    let magnitude = (1024 + fraction) * 2 ** (exponent - 25);
+    if (exponent === 0) {
+        magnitude = fraction * 2 ** -24;
+    } else if (exponent === 31) {
+        magnitude = fraction === 0 ? Infinity : NaN;
+    }
+    return (bits & 0x8000) === 0 ? magnitude : -magnitude;
+}
+
+
+// A model file that isn't one - truncated, or another file
+function corrupt(why) {
+    return new Error(`PicoHear: the model file is truncated or corrupt (${why})`);
+}
 
 
 /**
- * The tensors and metadata of a safetensors file (float32, float16, and uint8 tensors)
+ * The tensors and metadata of a safetensors file (float32, float16 - as float32 - and uint8 tensors)
  *
  * @param {Uint8Array} bytes - The file's bytes
- * @returns {{tensors: Object<string, {shape: number[], data: Float32Array|Float16Array|Uint8Array}>, metadata: Object<string, string>}}
+ * @returns {{tensors: Object<string, {shape: number[], data: Float32Array|Uint8Array}>, metadata: Object<string, string>}}
+ * @throws {Error} The file is truncated or isn't a safetensors file of those dtypes
  */
 export function parseSafetensors(bytes) {
+    if (bytes.length < 8) {
+        throw corrupt('no header');
+    }
     const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
     const headerSize = Number(view.getBigUint64(0, true));
-    const header = JSON.parse(new TextDecoder().decode(bytes.subarray(8, 8 + headerSize)));
+    if (headerSize > bytes.length - 8) {
+        throw corrupt('its header is longer than the file');
+    }
+    let header;
+    try {
+        header = JSON.parse(new TextDecoder().decode(bytes.subarray(8, 8 + headerSize)));
+    } catch {
+        throw corrupt('its header is not JSON');
+    }
+    const dataSize = bytes.length - 8 - headerSize;
     const tensors = {};
     for (const [name, entry] of Object.entries(header).filter(([key]) => key !== '__metadata__')) {
         const {dtype, shape, 'data_offsets': [start, end]} = entry;
         const Type = DTYPES[dtype];
         if (Type === undefined) {
-            throw new Error(`${name}: dtype ${dtype}, not F32, F16, or U8`);
+            throw corrupt(`tensor ${name}'s dtype ${dtype}, not F32, F16, or U8`);
         }
-        const data = new Type((end - start) / Type.BYTES_PER_ELEMENT);
+        const size = shape.reduce((product, length) => product * length, Type.BYTES_PER_ELEMENT);
+        if (!(start >= 0 && end - start === size && end <= dataSize)) {
+            throw corrupt(`tensor ${name}`);
+        }
+        const data = new Type(size / Type.BYTES_PER_ELEMENT);
         new Uint8Array(data.buffer).set(bytes.subarray(8 + headerSize + start, 8 + headerSize + end));
-        tensors[name] = {shape, data};
+        tensors[name] = {shape, 'data': dtype === 'F16' ? Float32Array.from(data, halfValue) : data};
     }
     return {tensors, 'metadata': header.__metadata__ ?? {}};
 }
@@ -84,23 +122,47 @@ function transpose(data, rows, cols) {
 export class Hearer {
     /**
      * @param {Uint8Array} bytes - The exported model's safetensors file (its weights float32, or quantized)
+     * @throws {Error} The file is truncated, or isn't a PicoHear model
      */
     constructor(bytes) {
         const {'tensors': stored, metadata} = parseSafetensors(bytes);
+        const json = (name) => {
+            try {
+                return JSON.parse(metadata[name]);
+            } catch {
+                throw corrupt(`no ${name}`);
+            }
+        };
         const tensors = {...stored};
         if (metadata.bits !== undefined) {
-            for (const [name, shape] of Object.entries(JSON.parse(metadata.shapes))) {
-                tensors[name] = {shape, 'data': dequantize(stored[name].data, stored[`${name}.scales`].data, Number(metadata.bits), shape)};
+            const bits = Number(metadata.bits);
+            for (const [name, shape] of Object.entries(json('shapes'))) {
+                const [packed, scales] = [stored[name]?.data, stored[`${name}.scales`]?.data];
+                const width = shape.slice(1).reduce((product, size) => product * size, 1);
+                if (packed?.length !== Math.ceil(shape[0] * width * bits / 8) || scales?.length !== shape[0] * Math.ceil(width / GROUP)) {
+                    throw corrupt(`tensor ${name}`);
+                }
+                tensors[name] = {shape, 'data': dequantize(packed, scales, bits, shape)};
             }
         }
         this.channels = Number(metadata.channels);
-        this.dilations = JSON.parse(metadata.dilations);
+        this.dilations = json('dilations');
         const {channels} = this;
-        const [, , kernel] = tensors['input.weight'].shape;
+
+        // Each tensor the network needs, its shape as it needs it (null - any size)
+        const tensor = (name, ...shape) => {
+            const found = tensors[name]?.shape;
+            if (found?.length !== shape.length || shape.some((size, ix) => size !== null && found[ix] !== size)) {
+                throw corrupt(`tensor ${name}`);
+            }
+            return tensors[name];
+        };
+        const inputWeight = tensor('input.weight', channels, BANDS, null);
+        const [, , kernel] = inputWeight.shape;
         this.kernel = kernel;
 
         // The input convolution's weights as [kernel tap][band][channel]
-        const input = tensors['input.weight'].data;
+        const input = inputWeight.data;
         this.input = new Float32Array(kernel * BANDS * channels);
         for (let channel = 0; channel < channels; channel += 1) {
             for (let band = 0; band < BANDS; band += 1) {
@@ -109,18 +171,18 @@ export class Hearer {
                 }
             }
         }
-        this.inputBias = tensors['input.bias'].data;
+        this.inputBias = tensor('input.bias', channels).data;
 
         // The blocks: depthwise weights [channel][tap] as [tap][channel], pointwise [out][in] as [in][out]
         this.blocks = this.dilations.map((dilation, ix) => ({
             dilation,
-            'depthwise': transpose(tensors[`blocks.${ix}.depthwise.weight`].data, channels, kernel),
-            'pointwise': tensors[`blocks.${ix}.pointwise.weight`].data,
-            'bias': tensors[`blocks.${ix}.pointwise.bias`].data
+            'depthwise': transpose(tensor(`blocks.${ix}.depthwise.weight`, channels, kernel).data, channels, kernel),
+            'pointwise': tensor(`blocks.${ix}.pointwise.weight`, channels, channels).data,
+            'bias': tensor(`blocks.${ix}.pointwise.bias`, channels).data
         }));
-        [this.classes] = tensors['output.weight'].shape;
+        [this.classes] = tensor('output.weight', null, channels).shape;
         this.output = transpose(tensors['output.weight'].data, this.classes, channels);
-        this.outputBias = tensors['output.bias'].data;
+        this.outputBias = tensor('output.bias', this.classes).data;
     }
 
 

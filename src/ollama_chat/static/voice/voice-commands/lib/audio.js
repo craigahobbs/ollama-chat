@@ -76,8 +76,8 @@ const HIGH_PASS = (() => {
 // stretch - a loud sound breaks the stretch only if it lasts (resumeFrames), as speech does and a click doesn't. The
 // floor starts at the first frame's level, drops at once to quieter frames, and rises slowly on every frame - speech or
 // not - so a louder background (a fan, a far microphone) can't be mistaken for endless speech. process() returns
-// "start", "speech", "end", or "silence" - level is the frame's (dBFS). raise (dB) raises both thresholds - while the page
-// speaks, so its echo isn't speech.
+// "start", "speech", "end", or "silence" - level is the frame's (dBFS). raise (dB) raises both thresholds, and the least
+// level - while the page speaks, so its echo isn't speech, in a quiet room too.
 export class VoiceDetector {
     constructor({threshold = 12, holdThreshold = 6, minLevel = -55, startFrames = 4, endFrames = 25, resumeFrames = 3, rise = 0.04} = {}) {
         this.threshold = threshold;
@@ -100,7 +100,7 @@ export class VoiceDetector {
         const level = audioLevel(this.highPass(frame));
         this.level = level;
         this.noise = level < this.noise ? level : this.noise + this.rise;
-        const isSpeech = level > Math.max(this.noise + (this.speaking ? this.holdThreshold : this.threshold) + this.raise, this.minLevel);
+        const isSpeech = level > Math.max(this.noise + (this.speaking ? this.holdThreshold : this.threshold), this.minLevel) + this.raise;
         if (this.speaking) {
             this.loud = isSpeech ? this.loud + 1 : 0;
             this.count = this.loud >= this.resumeFrames ? 0 : this.count + 1;

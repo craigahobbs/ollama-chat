@@ -89,8 +89,14 @@ function powerSpectrum(audio, offset, real, imag, power) {
  *
  * @param {Float32Array} audio - The samples, from -1 to 1
  * @returns {{frames: Float32Array, count: number}} The frames (count x BANDS, frame-major) and their count
+ * @throws {RangeError} A sample isn't a finite number (it would be in every band's mean)
  */
 export function logMel(audio) {
+    for (let ix = 0; ix < audio.length; ix += 1) {
+        if (!Number.isFinite(audio[ix])) {
+            throw new RangeError(`PicoHear: the audio's sample ${ix} is ${audio[ix]}, not a finite number`);
+        }
+    }
     const count = audio.length < WINDOW ? 0 : Math.floor((audio.length - WINDOW) / HOP) + 1;
     const frames = new Float32Array(count * BANDS);
     const means = new Float64Array(BANDS);

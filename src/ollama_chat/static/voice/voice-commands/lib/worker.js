@@ -11,6 +11,7 @@
 //   {type: 'hold', on} - ignore the microphone (while the page speaks), dropping any speech in progress
 //   {type: 'saying', text} - the page's words while it speaks (null when it's done): speech that overlaps them is
 //     checked for them (an echo)
+//   (context, hold, saying, and dictation while the model loads apply once it has)
 //   {type: 'dictation', commands} - dictation is open (commands - the IDs of the commands that may act), or not (null)
 // Messages out:
 //   {type: 'progress', loaded, total}, {type: 'loaded', bytes, ms, commands: [{id, parent}]}
@@ -47,8 +48,10 @@ globalThis.onmessage = async ({data}) => {
             await ready;
             listener.chooser.setContext(data.id, data.question ?? null);
         } else if (data.type === 'hold') {
+            await ready;
             listener?.hold(data.on);
         } else if (data.type === 'saying') {
+            await ready;
             listener?.saying(data.text);
         } else if (data.type === 'dictation') {
             await ready;

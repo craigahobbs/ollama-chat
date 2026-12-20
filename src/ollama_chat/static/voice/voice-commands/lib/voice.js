@@ -20,7 +20,8 @@
 //     length, and the time it took to hear
 //   choice - {id, values, source: 'voice', exact, text, ms} - the command to act on: the one the transcript matches (see
 //     lib/listener.js). values are its slot values ({amount: 50}, or {}).
-//   error - {message} - including a microphone that disconnects (listening stops) or stops sending audio
+//   error - {message} - a start that fails (once - the next start tries again, the model too), and a microphone that
+//     disconnects (listening stops) or stops sending audio
 //   question - {id, open, answer} - a question opened, or closed (with its answer's ID, or null)
 //   answer - {id, values, source, question} - the answer to the open question (instead of a choice event)
 //   dictation - {open, text} - dictation opened, or closed (with its text, or null)
@@ -76,6 +77,8 @@ export class VoiceCommands extends EventTarget {
         this.speech = null;
         this.worker = null;
         this.loading = null;
+        this.starting = null;
+        this.generation = 0;
         this.audio = null;
         this.context = null;
         this.listening = false;
@@ -97,35 +100,72 @@ export class VoiceCommands extends EventTarget {
     }
 
 
-    // Load the model (start() loads it, too)
+    // Load the model (start() loads it, too) - if it fails, the next call tries again
     load() {
         if (this.loading === null) {
-            this.worker = new Worker(new URL('worker.js', import.meta.url), {'type': 'module'});
-            this.loading = new Promise((resolve, reject) => {
-                this.worker.onmessage = ({data}) => {
+            const worker = new Worker(new URL('worker.js', import.meta.url), {'type': 'module'});
+            let loaded = false;
+            const loading = new Promise((resolve, reject) => {
+                worker.onmessage = ({data}) => {
+                    if (this.worker !== worker) {
+                        return;
+                    }
                     if (data.type === 'loaded') {
+                        loaded = true;
                         this.parents = new Map(data.commands.map(({id, parent}) => [id, parent]));
                         resolve(data);
-                    } else if (data.type === 'error' && !this.listening) {
+                    } else if (data.type === 'error' && !loaded) {
                         reject(new Error(data.message));
+                        return;
                     }
                     this.onWorkerMessage(data);
                 };
+
+                // The worker's module or one it imports doesn't load (not found, or not JavaScript)
+                worker.onerror = (event) => {
+                    event.preventDefault();
+                    if (this.worker === worker && !loaded) {
+                        reject(new Error(`Could not start the voice commands' worker (${new URL('worker.js', import.meta.url)})`));
+                    }
+                };
             });
+            loading.catch(() => {
+                if (this.worker === worker) {
+                    worker.terminate();
+                    this.worker = null;
+                    this.loading = null;
+                }
+            });
+            this.worker = worker;
+            this.loading = loading;
             this.emit('state', {'state': 'loading', 'message': 'Loading the speech model'});
-            this.worker.postMessage({'type': 'load', ...this.options});
+            worker.postMessage({'type': 'load', ...this.options});
             this.postContext();
             this.postDictation();
+            if (this.speech !== null) {
+                this.postSpeech(this.speech, true);
+            }
         }
         return this.loading;
     }
 
 
-    // Start listening - call from a user gesture (a click), for the microphone and audio permissions
-    async start() {
-        if (this.listening) {
-            return;
+    // Start listening - call from a user gesture (a click), for the microphone and audio permissions. While it's starting,
+    // another call returns the same promise; stop() ends it.
+    start() {
+        if (this.starting === null && !this.listening) {
+            const starting = this.open(this.generation).finally(() => {
+                if (this.starting === starting) {
+                    this.starting = null;
+                }
+            });
+            this.starting = starting;
         }
+        return this.starting ?? Promise.resolve();
+    }
+
+    // Open the microphone, load the model, and listen - unless stop() is called first (the generation changes)
+    async open(generation) {
         try {
             // The browser has the microphone only for secure pages
             if (navigator.mediaDevices === undefined) {
@@ -149,6 +189,12 @@ export class VoiceCommands extends EventTarget {
                 }
                 this.deviceId = null;
                 stream = await navigator.mediaDevices.getUserMedia({audio});
+            }
+            if (generation !== this.generation) {
+                for (const track of stream.getTracks()) {
+                    track.stop();
+                }
+                return;
             }
             const context = new AudioContext();
             this.audio = {stream, context};
@@ -205,14 +251,18 @@ export class VoiceCommands extends EventTarget {
                 'deviceId': track.getSettings().deviceId
             });
         } catch (error) {
-            this.stop();
-            this.emit('error', {'message': error.message});
+            if (generation === this.generation) {
+                this.stop();
+                this.emit('error', {'message': error.message});
+            }
         }
     }
 
 
-    // Stop listening
+    // Stop listening (or starting)
     stop() {
+        this.generation += 1;
+        this.starting = null;
         this.closeQuestion(null);
         this.closeDictation(null);
         if (this.audio !== null) {
@@ -235,7 +285,7 @@ export class VoiceCommands extends EventTarget {
         this.speech = speech;
         clearTimeout(this.question?.timer);
         clearTimeout(this.dictating?.timer);
-        this.worker?.postMessage(speech.hold ? {'type': 'hold', 'on': true} : {'type': 'saying', text});
+        this.postSpeech(speech, true);
         try {
             await finished;
         } catch {
@@ -253,9 +303,14 @@ export class VoiceCommands extends EventTarget {
 
     endSpeech() {
         if (this.speech !== null) {
-            this.worker?.postMessage(this.speech.hold ? {'type': 'hold', 'on': false} : {'type': 'saying', 'text': null});
+            this.postSpeech(this.speech, false);
             this.speech = null;
         }
+    }
+
+    // Tell the worker the page's speech began (or ended) - the microphone held, or her words
+    postSpeech({text, hold}, on) {
+        this.worker?.postMessage(hold ? {'type': 'hold', on} : {'type': 'saying', 'text': on ? text : null});
     }
 
 
@@ -308,11 +363,11 @@ export class VoiceCommands extends EventTarget {
         });
     }
 
-    // (Re)start the open question's or dictation's timeout, once it's said - no answer by then closes it (they're never
-    // open together)
+    // (Re)start the open question's or dictation's timeout, once it's said and the page isn't speaking - no answer by then
+    // closes it (they're never open together)
     waitForAnswer() {
         const open = this.question ?? this.dictating;
-        if (open?.said && open.timeout !== null) {
+        if (open?.said && open.timeout !== null && this.speech === null) {
             clearTimeout(open.timer);
             open.timer = setTimeout(() => (open === this.question ? this.closeQuestion(null) : this.closeDictation(null)), open.timeout);
         }
@@ -368,10 +423,14 @@ export class VoiceCommands extends EventTarget {
     }
 
     // Act on a choice - an answer to the open question, or a command (which closes any question or dictation - but help,
-    // about it)
+    // about it). An answer to a question that has closed (heard as it closed) does nothing - a question isn't a command,
+    // so an answer's parent isn't one.
     act(choice) {
-        if (this.question !== null && this.parents.get(choice.id) === this.question.id) {
-            this.closeQuestion(choice);
+        const parent = this.parents.get(choice.id) ?? null;
+        if (parent !== null && !this.parents.has(parent)) {
+            if (parent === this.question?.id) {
+                this.closeQuestion(choice);
+            }
         } else {
             if (choice.id !== 'help') {
                 this.closeQuestion(null);
@@ -384,6 +443,10 @@ export class VoiceCommands extends EventTarget {
 
     onWorkerMessage(data) {
         if (data.type === 'transcript') {
+            // Heard before listening stopped - too late to act
+            if (!this.listening) {
+                return;
+            }
             this.emit('transcript', data);
             if (data.acted) {
                 const {match} = data;

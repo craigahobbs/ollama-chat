@@ -14,7 +14,8 @@ Trained (`make train`, then `make quantize` and `make export`) for 20 epochs on 
 
 - people: [LibriSpeech](https://www.openslr.org/12) train-clean-100 - 100.6 hours, 251 people reading (Panayotov,
   Chen, Povey, and Khudanpur, "LibriSpeech: an ASR corpus based on public domain audio books", ICASSP 2015;
-  CC BY 4.0)
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) - the network was trained on it, unchanged but for its
+  features)
 - generated: the corpus's sentences (below) spoken by Phonon, PicoVox, and macOS voices
 
 Then 3 epochs with its weights quantized as exported (quantization-aware). The best epoch of each was chosen on

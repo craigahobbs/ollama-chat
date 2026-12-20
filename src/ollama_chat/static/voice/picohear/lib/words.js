@@ -6,6 +6,7 @@
 // The word file: the words, their phones, and the language model (lib/decoder.js's Decoder takes it parsed) - in bytes,
 // in order:
 //
+// - "PHW" (the bytes 0x50, 0x48, 0x57), then the format's version, 1
 // - the word count, N
 // - each word: its UTF-8 bytes' count, then the bytes
 // - each word's phones: their count, then each phone's class (lib/decoder.js's PHONES index plus one)
@@ -17,6 +18,11 @@
 // tenths of a nat: -0.1 times the byte.
 
 import {PHONES} from './decoder.js';
+
+
+// The word file's first bytes: "PHW", and the format's version
+const MAGIC = [0x50, 0x48, 0x57];
+const VERSION = 1;
 
 
 // A log-probability's byte, and the byte's log-probability
@@ -32,7 +38,7 @@ const dequantize = (byte) => Number((-byte * STEP).toFixed(1));
  * @returns {Uint8Array}
  */
 export function encodeWords(words) {
-    const bytes = [];
+    const bytes = [...MAGIC, VERSION];
     const varint = (number) => {
         let rest = number;
         while (rest >= 128) {
@@ -48,12 +54,17 @@ export function encodeWords(words) {
         varint(utf8.length);
         bytes.push(...utf8);
     }
-    for (const phones of words.phones) {
+    for (const [word, phones] of words.phones.entries()) {
         const classes = phones.split(' ').map((phone) => PHONES.indexOf(phone) + 1);
+        if (classes.includes(0)) {
+            throw new Error(`PicoHear: "${words.words[word]}" has a phone that isn't one of PHONES ("${phones}")`);
+        }
         varint(classes.length);
         bytes.push(...classes);
     }
-    bytes.push(...words.unigrams.map(quantize));
+    for (const unigram of words.unigrams) {
+        bytes.push(quantize(unigram));
+    }
     for (let context = 0; context <= words.words.length; context += 1) {
         const pairs = [...(words.bigrams[context] ?? [])].sort((first, second) => first[0] - second[0]);
         varint(pairs.length);
@@ -71,56 +82,96 @@ export function encodeWords(words) {
 }
 
 
+// A word file that isn't one - truncated, or another file
+function corrupt(why) {
+    return new Error(`PicoHear: the word file is truncated or corrupt (${why})`);
+}
+
+
 /**
  * The words of a word file
  *
  * @param {Uint8Array} bytes - The word file (tools/words.js's)
  * @returns {Object} {words, phones, unigrams, backoffs, bigrams}, as lib/decoder.js's Decoder takes them
+ * @throws {Error} The file is truncated, isn't a word file, or is another version's
  */
 export function parseWords(bytes) {
-    let offset = 0;
+    if (MAGIC.some((byte, ix) => bytes[ix] !== byte)) {
+        throw corrupt('not a word file');
+    }
+    if (bytes[3] !== VERSION) {
+        throw new Error(`PicoHear: the word file is format version ${bytes[3]}, not ${VERSION}`);
+    }
+
+    // The next bytes, the next byte, and the next varint - each within the file
+    let offset = 4;
+    const span = (length) => {
+        if (length > bytes.length - offset) {
+            throw corrupt('it ends early');
+        }
+        offset += length;
+        return bytes.subarray(offset - length, offset);
+    };
+    const byte = () => {
+        if (offset === bytes.length) {
+            throw corrupt('it ends early');
+        }
+        offset += 1;
+        return bytes[offset - 1];
+    };
     const varint = () => {
         let number = 0;
-        let scale = 1;
-        let byte = 128;
-        while (byte >= 128) {
-            byte = bytes[offset];
-            offset += 1;
-            number += (byte % 128) * scale;
-            scale *= 128;
+        for (let scale = 1, value = 128; value >= 128; scale *= 128) {
+            value = byte();
+            number += (value % 128) * scale;
         }
         return number;
     };
-    const decoder = new TextDecoder();
+
+    // The words and their phones (each word at least its length's byte, its phones' count's, its unigram's, and its
+    // context's)
     const count = varint();
+    if (4 * count > bytes.length - offset) {
+        throw corrupt('its word count');
+    }
+    const decoder = new TextDecoder('utf-8', {'fatal': true});
     const words = Array.from({'length': count}, () => {
-        const length = varint();
-        offset += length;
-        return decoder.decode(bytes.subarray(offset - length, offset));
+        const word = span(varint());
+        try {
+            return decoder.decode(word);
+        } catch {
+            throw corrupt('a word');
+        }
     });
-    const phones = Array.from({'length': count}, () => {
-        const length = varint();
-        offset += length;
-        return [...bytes.subarray(offset - length, offset)].map((phoneClass) => PHONES[phoneClass - 1]).join(' ');
-    });
-    const unigrams = [...bytes.subarray(offset, offset + count + 1)].map(dequantize);
-    offset += count + 1;
+    const phones = Array.from({'length': count}, () => [...span(varint())].map((phoneClass) => {
+        if (phoneClass < 1 || phoneClass > PHONES.length) {
+            throw corrupt('a phone');
+        }
+        return PHONES[phoneClass - 1];
+    }).join(' '));
+
+    // The language model
+    const unigrams = [...span(count + 1)].map(dequantize);
     const backoffs = {};
     const bigrams = {};
     for (let context = 0; context <= count; context += 1) {
         const pairCount = varint();
         if (pairCount > 0) {
-            backoffs[context] = dequantize(bytes[offset]);
-            offset += 1;
+            backoffs[context] = dequantize(byte());
             const pairs = [];
             let word = 0;
             for (let pair = 0; pair < pairCount; pair += 1) {
                 word += varint();
-                pairs.push([word, dequantize(bytes[offset])]);
-                offset += 1;
+                if (word > count) {
+                    throw corrupt('a word pair');
+                }
+                pairs.push([word, dequantize(byte())]);
             }
             bigrams[context] = pairs;
         }
+    }
+    if (offset !== bytes.length) {
+        throw corrupt('bytes after its end');
     }
     return {words, phones, unigrams, backoffs, bigrams};
 }
