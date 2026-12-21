@@ -734,55 +734,39 @@ class TestChatManager(unittest.TestCase):
             mock_show_response.status = 200
             mock_show_response.json.return_value = {'capabilities': []}
 
-            # Create a mock chat response
+            # Create a mock chat response - the chat is stopped after its first chunk
+            def read_chunked():
+                yield json.dumps({'message': {'content': 'Hi '}}).encode('utf-8')
+                chat_manager.stop = True
+                yield json.dumps({'message': {'content': 'there!'}}).encode('utf-8')
             mock_chat_response = unittest.mock.Mock(spec=urllib3.response.HTTPResponse)
             mock_chat_response.status = 200
-            mock_chat_response.read_chunked.return_value = [
-                json.dumps({'message': {'content': 'Hi '}}).encode('utf-8'),
-                json.dumps({'message': {'content': 'there!'}}).encode('utf-8')
-            ]
-
-            # Create a second mock show response
-            mock_show_response2 = unittest.mock.Mock(spec=urllib3.response.HTTPResponse)
-            mock_show_response2.status = 200
-            mock_show_response2.json.return_value = {'capabilities': []}
-
-            # Create a seconde mock chat response
-            mock_chat_response2 = unittest.mock.Mock(spec=urllib3.response.HTTPResponse)
-            mock_chat_response2.status = 200
-            mock_chat_response2.read_chunked.return_value = [
-                json.dumps({'message': {'content': 'Bye '}}).encode('utf-8'),
-                json.dumps({'message': {'content': 'bye!'}}).encode('utf-8')
-            ]
+            mock_chat_response.read_chunked.side_effect = read_chunked
 
             # Configure the mock session instance
             mock_pool_manager_instance = mock_pool_manager.return_value
-            mock_pool_manager_instance.request.side_effect = [
-                mock_show_response, mock_chat_response, mock_show_response2, mock_chat_response2
-            ]
+            mock_pool_manager_instance.request.side_effect = [mock_show_response, mock_chat_response]
 
             # Create the ChatManager instance
             chat_prompts = ['Hello', 'Goodbye']
             config_path = os.path.join(temp_dir, 'ollama-chat.json')
             app = OllamaChat(config_path)
             chat_manager = ChatManager(app, 'conv1', chat_prompts)
-            chat_manager.stop = True
             mock_thread.assert_called_once_with(target=ChatManager.chat_thread_fn, args=(chat_manager,))
             mock_thread.return_value.start.assert_called_once_with()
             self.assertTrue(mock_thread.return_value.daemon)
 
-            # Run the thread function
+            # Run the thread function - the chunk after the stop is dropped, and the next prompt isn't sent
             ChatManager.chat_thread_fn(chat_manager)
             self.assertDictEqual(app.chats, {})
+            self.assertEqual(mock_pool_manager_instance.request.call_count, 2)
             mock_show_response.close.assert_called_once_with()
             mock_chat_response.close.assert_called_once_with()
-            mock_show_response2.close.assert_not_called()
-            mock_chat_response2.close.assert_not_called()
 
             # Verify the app config
             expected_config = {
                 'conversations': [
-                    {'id': 'conv1', 'model': 'llm', 'title': 'Conversation 1', 'exchanges': [{'user': 'Hello','model': ''}]}
+                    {'id': 'conv1', 'model': 'llm', 'title': 'Conversation 1', 'exchanges': [{'user': 'Hello','model': 'Hi '}]}
                 ]
             }
             with app.config() as config:
@@ -791,6 +775,141 @@ class TestChatManager(unittest.TestCase):
             # Verify the config file
             with open(config_path, 'r', encoding='utf-8') as config_fh:
                 self.assertEqual(json.load(config_fh), expected_config)
+
+
+    def test_chat_fn_stop_before_start(self):
+        test_files = [
+            ('ollama-chat.json', json.dumps({
+                'conversations': [
+                    {'id': 'conv1', 'model': 'llm', 'title': 'Conversation 1', 'exchanges': []}
+                ]
+            }))
+        ]
+        with create_test_files(test_files) as temp_dir, \
+             unittest.mock.patch('threading.Thread'), \
+             unittest.mock.patch('urllib3.PoolManager') as mock_pool_manager:
+
+            # Create the ChatManager instance - stopped before its thread runs
+            config_path = os.path.join(temp_dir, 'ollama-chat.json')
+            app = OllamaChat(config_path)
+            chat_manager = ChatManager(app, 'conv1', ['Hello'])
+            chat_manager.stop = True
+
+            # Run the thread function - the prompt isn't sent
+            ChatManager.chat_thread_fn(chat_manager)
+            mock_pool_manager.return_value.request.assert_not_called()
+            self.assertDictEqual(app.chats, {})
+            with app.config() as config:
+                self.assertDictEqual(config, {
+                    'conversations': [
+                        {'id': 'conv1', 'model': 'llm', 'title': 'Conversation 1', 'exchanges': []}
+                    ]
+                })
+
+
+    def test_chat_fn_stop_another_chat(self):
+        test_files = [
+            ('ollama-chat.json', json.dumps({
+                'conversations': [
+                    {'id': 'conv1', 'model': 'llm', 'title': 'Conversation 1', 'exchanges': []}
+                ]
+            }))
+        ]
+        with create_test_files(test_files) as temp_dir, \
+             unittest.mock.patch('threading.Thread'), \
+             unittest.mock.patch('urllib3.PoolManager') as mock_pool_manager:
+
+            # Create a mock show response
+            mock_show_response = unittest.mock.Mock(spec=urllib3.response.HTTPResponse)
+            mock_show_response.status = 200
+            mock_show_response.json.return_value = {'capabilities': []}
+
+            # Create a mock chat response - after its first chunk, the chat is stopped (as stopConversation does) and
+            # the conversation is replied to (as replyConversation does, and its chat's thread)
+            def read_chunked():
+                yield json.dumps({'message': {'content': 'Hi '}}).encode('utf-8')
+                with app.config() as config:
+                    chat_manager.stop = True
+                    app.chats['conv1'] = chat_manager2
+                    config['conversations'][0]['exchanges'].append({'user': 'Again', 'model': ''})
+                yield json.dumps({'message': {'content': 'there!'}}).encode('utf-8')
+            mock_chat_response = unittest.mock.Mock(spec=urllib3.response.HTTPResponse)
+            mock_chat_response.status = 200
+            mock_chat_response.read_chunked.side_effect = read_chunked
+
+            # Configure the mock session instance
+            mock_pool_manager_instance = mock_pool_manager.return_value
+            mock_pool_manager_instance.request.side_effect = [mock_show_response, mock_chat_response]
+
+            # Create the ChatManager instances - the chat, and the reply's
+            config_path = os.path.join(temp_dir, 'ollama-chat.json')
+            app = OllamaChat(config_path)
+            chat_manager = ChatManager(app, 'conv1', ['Hello'])
+            chat_manager2 = ChatManager(app, 'conv1', ['Again'])
+            app.chats['conv1'] = chat_manager
+
+            # Run the stopped chat's thread function - the reply's exchange is unchanged, and the conversation is
+            # still generating (the reply's chat)
+            ChatManager.chat_thread_fn(chat_manager)
+            self.assertDictEqual(app.chats, {'conv1': chat_manager2})
+            with app.config() as config:
+                self.assertDictEqual(config, {
+                    'conversations': [
+                        {
+                            'id': 'conv1',
+                            'model': 'llm',
+                            'title': 'Conversation 1',
+                            'exchanges': [{'user': 'Hello', 'model': 'Hi '}, {'user': 'Again', 'model': ''}]
+                        }
+                    ]
+                })
+
+
+    def test_chat_fn_stop_error(self):
+        test_files = [
+            ('ollama-chat.json', json.dumps({
+                'conversations': [
+                    {'id': 'conv1', 'model': 'llm', 'title': 'Conversation 1', 'exchanges': []}
+                ]
+            }))
+        ]
+        with create_test_files(test_files) as temp_dir, \
+             unittest.mock.patch('threading.Thread'), \
+             unittest.mock.patch('urllib3.PoolManager') as mock_pool_manager:
+
+            # Create a mock show response
+            mock_show_response = unittest.mock.Mock(spec=urllib3.response.HTTPResponse)
+            mock_show_response.status = 200
+            mock_show_response.json.return_value = {'capabilities': []}
+
+            # Create a mock chat response - after its first chunk, the chat is stopped and its conversation deleted (as
+            # stopConversation and deleteConversation do), and then the response fails
+            def read_chunked():
+                yield json.dumps({'message': {'content': 'Hi '}}).encode('utf-8')
+                with app.config() as config:
+                    chat_manager.stop = True
+                    del app.chats['conv1']
+                    del config['conversations'][0]
+                raise urllib3.exceptions.HTTPError('Connection lost')
+            mock_chat_response = unittest.mock.Mock(spec=urllib3.response.HTTPResponse)
+            mock_chat_response.status = 200
+            mock_chat_response.read_chunked.side_effect = read_chunked
+
+            # Configure the mock session instance
+            mock_pool_manager_instance = mock_pool_manager.return_value
+            mock_pool_manager_instance.request.side_effect = [mock_show_response, mock_chat_response]
+
+            # Create the ChatManager instance
+            config_path = os.path.join(temp_dir, 'ollama-chat.json')
+            app = OllamaChat(config_path)
+            chat_manager = ChatManager(app, 'conv1', ['Hello'])
+            app.chats['conv1'] = chat_manager
+
+            # Run the thread function - the stopped chat's error isn't the conversation's
+            ChatManager.chat_thread_fn(chat_manager)
+            self.assertDictEqual(app.chats, {})
+            with app.config() as config:
+                self.assertDictEqual(config, {'conversations': []})
 
 
     def test_chat_fn_help(self):

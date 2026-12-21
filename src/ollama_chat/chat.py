@@ -48,6 +48,10 @@ class ChatManager():
                 messages = []
                 flags = {}
                 with chat.app.config() as config:
+                    # Stopped? A stopped chat changes nothing more - its conversation may have another chat, or be gone
+                    # (the chat is stopped, and each of its changes made, under the config lock)
+                    if chat.stop:
+                        break
                     conversation = config_conversation(config, chat.conversation_id)
                     model = conversation['model']
 
@@ -111,11 +115,10 @@ class ChatManager():
 
                 # Stream the chat response
                 for chunk in ollama_chat(chat.app.pool_manager, model, messages):
-                    if chat.stop:
-                        break
-
                     # Update the conversation
                     with chat.app.config() as config:
+                        if chat.stop:
+                            break
                         conversation = config_conversation(config, chat.conversation_id)
                         exchange = conversation['exchanges'][-1]
                         if 'thinking' in chunk['message']:
@@ -124,20 +127,20 @@ class ChatManager():
                             exchange['thinking'] += chunk['message']['thinking']
                         else:
                             exchange['model'] += chunk['message']['content']
-                if chat.stop:
-                    break
 
         except Exception as exc:
             # Communicate the error
             with chat.app.config() as config:
-                conversation = config_conversation(config, chat.conversation_id)
-                exchange = conversation['exchanges'][-1]
-                exchange['model'] += f'\n**ERROR:** {exc}'
+                if not chat.stop:
+                    conversation = config_conversation(config, chat.conversation_id)
+                    exchange = conversation['exchanges'][-1]
+                    exchange['model'] += f'\n**ERROR:** {exc}'
 
         # Save the conversation
         with chat.app.config(save=True):
-            # Delete the application's chat entry
-            if chat.conversation_id in chat.app.chats:
+            # Delete the application's chat entry, if it's still this chat's (a stopped chat's is gone, and the
+            # conversation may have another chat)
+            if chat.app.chats.get(chat.conversation_id) is chat:
                 del chat.app.chats[chat.conversation_id]
 
 
