@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ollama-chat"
-version = "1.8.1"
+version = "1.8.2"
 description = "Chat with local LLMs entirely offline: an Ollama chat client with prompt commands, conversation templates, and hands-free voice control"
 readme = "README.md"
 license = "MIT"

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.2 (2026-12-21)
+
+- [e3ea4fb](https://github.com/craigahobbs/ollama-chat/commit/e3ea4fb) - Voice: the commands take more of users' phrasings - a second batch's, written without the patterns: the held-out cases 65% -> 74% correct \(28 voices; 8 voices 69% -> 79%\), none acted the same
+
 ## 1.8.1 (2026-12-21)
 
 - [8fb95bf](https://github.com/craigahobbs/ollama-chat/commit/8fb95bf) - Voice: PicoHear 1.0.1 - more commands heard right \(the voice commands' dev cases, 91.0% -> 92.9% correct, none acted 0%\), and its decoder faster
