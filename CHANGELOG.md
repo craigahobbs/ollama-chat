@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.7.1 (2026-12-21)
+## 1.8.0 (2026-12-21)
 
 - [44428dc](https://github.com/craigahobbs/ollama-chat/commit/44428dc) - Voice: the conversation mode button no longer fails when voice control doesn't load
 
