@@ -1,0 +1,498 @@
+{
+    "commands": {
+        "home": [
+            "go home",
+            "home",
+            "take me home",
+            "go to the home page",
+            "return to the home screen",
+            "show me all my conversations",
+            "home page please"
+        ],
+        "chat": [
+            "start a new chat",
+            "new conversation",
+            "I want to start a new chat",
+            "let's start a fresh conversation",
+            "begin a new thread",
+            "new chat please",
+            "how do I start a new conversation?",
+            "open a new chat"
+        ],
+        "openConversation": [
+            {"phrase": "open conversation 2", "values": {"number": 2}},
+            {"phrase": "go to conversation 5", "values": {"number": 5}},
+            {"phrase": "open the third conversation", "values": {"number": 3}},
+            {"phrase": "show me chat number 1", "values": {"number": 1}},
+            {"phrase": "let's continue conversation 4", "values": {"number": 4}}
+        ],
+        "deleteConversation": [
+            {"phrase": "delete conversation 3", "values": {"number": 3}},
+            {"phrase": "remove chat number 7", "values": {"number": 7}},
+            {"phrase": "get rid of conversation 10", "values": {"number": 10}},
+            {"phrase": "I want to delete conversation 2", "values": {"number": 2}}
+        ],
+        "moveConversationUp": [
+            {"phrase": "move conversation 4 up", "values": {"number": 4}},
+            {"phrase": "move chat 3 higher", "values": {"number": 3}},
+            {"phrase": "bump conversation 6 up the list", "values": {"number": 6}},
+            {"phrase": "can you move conversation 2 up", "values": {"number": 2}}
+        ],
+        "moveConversationDown": [
+            {"phrase": "move conversation 1 down", "values": {"number": 1}},
+            {"phrase": "move chat 5 lower", "values": {"number": 5}},
+            {"phrase": "push conversation 3 down the list", "values": {"number": 3}},
+            {"phrase": "move conversation number 8 down", "values": {"number": 8}}
+        ],
+        "runTemplate": [
+            {"phrase": "run template 1", "values": {"number": 1}},
+            {"phrase": "start template 2", "values": {"number": 2}},
+            {"phrase": "use template 3", "values": {"number": 3}},
+            {"phrase": "launch template number 4", "values": {"number": 4}},
+            {"phrase": "run the second template", "values": {"number": 2}}
+        ],
+        "editTemplate": [
+            {"phrase": "edit template 2", "values": {"number": 2}},
+            {"phrase": "change template 1", "values": {"number": 1}},
+            {"phrase": "I want to edit template 3", "values": {"number": 3}},
+            {"phrase": "modify template number 5", "values": {"number": 5}}
+        ],
+        "deleteTemplate": [
+            {"phrase": "delete template 4", "values": {"number": 4}},
+            {"phrase": "remove template 2", "values": {"number": 2}},
+            {"phrase": "get rid of template 6", "values": {"number": 6}},
+            {"phrase": "trash template number 1", "values": {"number": 1}}
+        ],
+        "addTemplate": [
+            "new template",
+            "create a new template",
+            "I'd like to make a new template",
+            "how do I create a template?"
+        ],
+        "models": [
+            "show my models",
+            "go to the models page",
+            "I want to switch models",
+            "which models do I have?",
+            "change the model",
+            "pick a different model",
+            "how do I switch to another AI?"
+        ],
+        "readAloud": [
+            "read it to me",
+            "read the answer out loud",
+            "could you read that out loud",
+            "read me the response",
+            "say the answer out loud",
+            "I want to hear the response",
+            "read the last reply aloud",
+            "can you read it please"
+        ],
+        "pauseReading": [
+            "pause",
+            "pause the reading",
+            "pause it for a second",
+            "wait, pause reading"
+        ],
+        "resumeReading": [
+            "resume reading",
+            "keep reading",
+            "continue reading aloud",
+            "unpause",
+            "go on, keep reading"
+        ],
+        "stopReading": [
+            "stop reading",
+            "stop reading it out loud",
+            "quit reading aloud",
+            "please stop reading the answer"
+        ],
+        "readFaster": [
+            "faster please",
+            "speed up the reading",
+            "talk faster",
+            "can you read a bit quicker"
+        ],
+        "readSlower": [
+            "slow down",
+            "read more slowly",
+            "slower please",
+            "could you read a little slower"
+        ],
+        "changeVoice": [
+            "try a different voice",
+            "use another voice",
+            "switch to a different voice",
+            "how do I change the voice?",
+            "I don't like this voice, change it"
+        ],
+        "stop": [
+            "stop",
+            "stop generating",
+            "stop the response",
+            "stop the answer",
+            "please stop",
+            "stop it",
+            "stop writing",
+            "okay that's enough, stop"
+        ],
+        "regenerate": [
+            "regenerate",
+            "try again",
+            "regenerate that answer",
+            "give me a different answer",
+            "generate the response again",
+            "redo the last response"
+        ],
+        "deleteExchange": [
+            "delete the last exchange",
+            "remove my last message and its reply",
+            "undo the last message",
+            "get rid of the last question and answer",
+            "delete my last prompt"
+        ],
+        "showThinking": [
+            "show me its reasoning",
+            "what was it thinking?",
+            "let me see the thinking",
+            "show the thought process",
+            "expand the thinking"
+        ],
+        "hideThinking": [
+            "hide the thinking",
+            "hide its reasoning",
+            "collapse the thinking",
+            "I don't need to see the thinking"
+        ],
+        "textView": [
+            "show the plain text",
+            "view it as plain text",
+            "switch to text view",
+            "show me the raw text"
+        ],
+        "markdownView": [
+            "show the markdown",
+            "switch back to markdown",
+            "show it formatted",
+            "view it as markdown again"
+        ],
+        "renameConversation": [
+            "rename this chat",
+            "change the conversation's title",
+            "give this conversation a new name",
+            "I want to rename this thread"
+        ],
+        "makeTemplate": [
+            "save this chat as a template",
+            "turn this conversation into a template",
+            "create a template from this chat",
+            "make this a template"
+        ],
+        "deleteThisConversation": [
+            "delete this chat",
+            "delete this conversation",
+            "get rid of this thread",
+            "how do I delete this conversation?",
+            "trash this conversation"
+        ],
+        "conversationMode": [
+            "start conversation mode",
+            "turn on conversation mode",
+            "let's talk hands-free",
+            "I want to talk to the AI out loud",
+            "go hands free",
+            "switch to conversation mode",
+            "can we just talk by voice?",
+            "enter conversation mode"
+        ],
+        "endConversation": [
+            "end conversation mode",
+            "turn off conversation mode",
+            "exit conversation mode",
+            "stop hands-free mode",
+            "I'm done, end conversation mode"
+        ],
+        "dictate": [
+            "dictate",
+            "let me dictate a message",
+            "I want to dictate my prompt",
+            "take dictation",
+            "type what I say",
+            "I'll say my message"
+        ],
+        "submit": [
+            "send it",
+            "send",
+            "send the message",
+            "submit",
+            "go ahead and send that",
+            "okay, send my prompt",
+            "please send it",
+            "submit the prompt"
+        ],
+        "cancel": [
+            "cancel",
+            "never mind",
+            "cancel that",
+            "forget it, cancel",
+            "cancel the dictation"
+        ],
+        "scrollUp": [
+            "scroll up",
+            "scroll up a bit",
+            "page up",
+            "go up a little"
+        ],
+        "scrollDown": [
+            "scroll down",
+            "scroll down please",
+            "page down",
+            "move down the page",
+            "can you scroll down"
+        ],
+        "scrollTop": [
+            "scroll to the top",
+            "go to the top",
+            "jump to the top of the page",
+            "all the way to the top"
+        ],
+        "scrollBottom": [
+            "scroll to the bottom",
+            "go to the bottom",
+            "jump to the end of the page",
+            "take me to the bottom"
+        ],
+        "goBack": [
+            "go back",
+            "back",
+            "previous page",
+            "take me back",
+            "go back a page",
+            "could you go back please"
+        ],
+        "help": [
+            "help",
+            "what can I say?",
+            "what are my options?",
+            "what commands can I use?",
+            "how does this work?",
+            "I need some help",
+            "what can I do here?",
+            "help me out",
+            {"phrase": "what can I say here?", "question": "yesNo"}
+        ],
+        "stopListening": [
+            "stop listening",
+            "turn off voice control",
+            "turn the microphone off",
+            "stop listening to me",
+            "you can stop listening now"
+        ],
+        "greeting": [
+            "hello",
+            "hi there",
+            "hey there",
+            "good morning"
+        ],
+        "thanks": [
+            "thank you",
+            "thanks",
+            "thanks a lot",
+            "thank you so much"
+        ],
+        "frustration": [
+            "you misheard me",
+            "that's not what I meant",
+            "I didn't say that",
+            "why don't you understand me",
+            "ugh, this thing never listens"
+        ],
+        "selectModel": [
+            {"phrase": "select model 4", "values": {"number": 4}},
+            {"phrase": "use model 2", "values": {"number": 2}},
+            {"phrase": "switch to model 3", "values": {"number": 3}},
+            {"phrase": "pick model number 5", "values": {"number": 5}},
+            {"phrase": "I want model 1", "values": {"number": 1}}
+        ],
+        "deleteModel": [
+            {"phrase": "delete model 3", "values": {"number": 3}},
+            {"phrase": "remove model 2", "values": {"number": 2}},
+            {"phrase": "uninstall model 6", "values": {"number": 6}},
+            {"phrase": "get rid of model number 4", "values": {"number": 4}}
+        ],
+        "updateModel": [
+            {"phrase": "update model 1", "values": {"number": 1}},
+            {"phrase": "redownload model 3", "values": {"number": 3}},
+            {"phrase": "update model number 2", "values": {"number": 2}},
+            {"phrase": "get the latest version of model 5", "values": {"number": 5}}
+        ],
+        "stopDownload": [
+            {"phrase": "stop download 1", "values": {"number": 1}},
+            {"phrase": "cancel download 2", "values": {"number": 2}},
+            {"phrase": "stop downloading number 3", "values": {"number": 3}},
+            {"phrase": "abort download 4", "values": {"number": 4}}
+        ],
+        "downloadModels": [
+            "download models",
+            "download a new model",
+            "get more models",
+            "I want to download a model",
+            "browse models to download",
+            "where can I find new models?"
+        ],
+        "showModel": [
+            {"phrase": "download model 3", "values": {"number": 3}},
+            {"phrase": "show me model 5", "values": {"number": 5}},
+            {"phrase": "what sizes does model 4 come in?", "values": {"number": 4}},
+            {"phrase": "I want to download model 2", "values": {"number": 2}},
+            {"phrase": "let's look at model 7", "values": {"number": 7}}
+        ],
+        "downloadVariant": [
+            {"phrase": "download variant 2", "values": {"number": 2}},
+            {"phrase": "download size 1", "values": {"number": 1}},
+            {"phrase": "get variant 3", "values": {"number": 3}},
+            {"phrase": "install the second variant", "values": {"number": 2}},
+            {"phrase": "I'll take variant 4", "values": {"number": 4}}
+        ],
+        "sortModels": [
+            {"phrase": "sort by name", "values": {"sortBy": "Name"}},
+            {"phrase": "sort them alphabetically", "values": {"sortBy": "Name"}},
+            {"phrase": "sort by most downloads", "values": {"sortBy": "Downloads"}},
+            {"phrase": "sort by last modified", "values": {"sortBy": "Modified"}},
+            {"phrase": "order them by date modified", "values": {"sortBy": "Modified"}}
+        ],
+        "filterModels": [
+            {"phrase": "just the vision models", "values": {"modelFilter": "Vision"}},
+            {"phrase": "show cloud models", "values": {"modelFilter": "Cloud"}},
+            {"phrase": "only show local models", "values": {"modelFilter": "Local"}},
+            {"phrase": "filter to models with tools", "values": {"modelFilter": "Tools"}},
+            {"phrase": "show me the thinking models", "values": {"modelFilter": "Thinking"}},
+            {"phrase": "show all the models", "values": {"modelFilter": "All"}},
+            {"phrase": "which models are compatible?", "values": {"modelFilter": "Compatible"}},
+            {"phrase": "show embedding models", "values": {"modelFilter": "Embedding"}}
+        ],
+        "recentModels": [
+            {"phrase": "show models from the last month", "values": {"recent": "1"}},
+            {"phrase": "models updated in the past three months", "values": {"recent": "3"}},
+            {"phrase": "show models from the last 6 months", "values": {"recent": "6"}},
+            {"phrase": "show models from all time", "values": {"recent": "0"}}
+        ],
+        "resetFilters": [
+            "reset the filters",
+            "clear the filters",
+            "clear all filters",
+            "remove the filters and sorting"
+        ],
+        "editTitle": [
+            "edit the title",
+            "change the title",
+            "I want to change the template's title",
+            "update the title"
+        ],
+        "editName": [
+            "edit the name",
+            "change the name",
+            "set the template's name",
+            "update the template name"
+        ],
+        "addVariable": [
+            "add a variable",
+            "new variable",
+            "create a variable",
+            "add another variable"
+        ],
+        "addPrompt": [
+            "add a prompt",
+            "add another prompt",
+            "new prompt",
+            "add a new prompt to the template"
+        ],
+        "editVariable": [
+            {"phrase": "edit variable 1", "values": {"number": 1}},
+            {"phrase": "change variable 2", "values": {"number": 2}},
+            {"phrase": "edit the third variable", "values": {"number": 3}},
+            {"phrase": "modify variable number 4", "values": {"number": 4}}
+        ],
+        "editPrompt": [
+            {"phrase": "edit prompt 1", "values": {"number": 1}},
+            {"phrase": "change prompt 2", "values": {"number": 2}},
+            {"phrase": "edit the second prompt", "values": {"number": 2}},
+            {"phrase": "I want to edit prompt 3", "values": {"number": 3}}
+        ],
+        "removeVariable": [
+            {"phrase": "remove variable 2", "values": {"number": 2}},
+            {"phrase": "delete variable 1", "values": {"number": 1}},
+            {"phrase": "get rid of variable 3", "values": {"number": 3}},
+            {"phrase": "drop the second variable", "values": {"number": 2}}
+        ],
+        "removePrompt": [
+            {"phrase": "remove prompt 1", "values": {"number": 1}},
+            {"phrase": "delete prompt 3", "values": {"number": 3}},
+            {"phrase": "get rid of prompt number 2", "values": {"number": 2}},
+            {"phrase": "take out prompt 4", "values": {"number": 4}}
+        ],
+        "yes": [
+            "yes please",
+            "yeah, go ahead",
+            "sure, do it"
+        ],
+        "no": [
+            "no",
+            "no, don't do that",
+            "nope"
+        ]
+    },
+    "none": [
+        {"phrase": "that answer was pretty interesting", "context": "chatPage"},
+        {"phrase": "maybe a bigger model would do better", "context": "chatPage"},
+        {"phrase": "the response is kind of long", "context": "chatPage"},
+        {"phrase": "hmm", "context": "chatPage"},
+        {"phrase": "uh", "context": "chatPage"},
+        {"phrase": "okay so", "context": "chatPage"},
+        {"phrase": "um let me see", "context": "chatPage"},
+        {"phrase": "oh wow", "context": "chatPage"},
+        {"phrase": "let me think about that", "context": "chatPage"},
+        {"phrase": "why is the sky blue", "context": "chatPage"},
+        {"phrase": "write me a poem about the ocean", "context": "chatPage"},
+        {"phrase": "explain how photosynthesis works", "context": "chatPage"},
+        {"phrase": "honey, dinner's almost ready", "context": "chatPage"},
+        {"phrase": "I'll be there in a minute", "context": "chatPage"},
+        {"phrase": "this model is really fast", "context": "chatPage"},
+        {"phrase": "the thinking part is fascinating", "context": "chatPage"},
+        {"phrase": "I read that article yesterday", "context": "chatPage"},
+        {"phrase": "the voice sounds a little robotic", "context": "chatPage"},
+        {"phrase": "my last message had a typo in it", "context": "chatPage"},
+        {"phrase": "we talked about this in another chat", "context": "chatPage"},
+        {"phrase": "stop by the store on your way home", "context": "chatPage"},
+        {"phrase": "the kids need to go to bed soon", "context": "chatPage"},
+        {"phrase": "sending you the link now", "context": "chatPage"},
+        {"phrase": "who's at the door", "context": "chatPage"},
+        {"phrase": "that's a good point", "context": "chatPage"},
+        {"phrase": "I'm going to go back to work after this", "context": "chatPage"},
+        {"phrase": "I like how it formats the markdown", "context": "chatPage"},
+        {"phrase": "the weather is nice today", "context": "chatPage"},
+        {"phrase": "so the model said something weird", "context": "chatPage"},
+        {"phrase": "I'm just thinking out loud here", "context": "chatPage"},
+        {"phrase": "the AI is pretty smart", "context": "chatPage"},
+        {"phrase": "look, the bot is answering me", "context": "chatPage"},
+        {"phrase": "the prompt I wrote earlier was better", "context": "chatPage"},
+        {"phrase": "I usually chat with it in the morning", "context": "chatPage"},
+        {"phrase": "interesting", "context": "chatPage"},
+        {"phrase": "can you believe this rain", "context": "chatPage"},
+        {"phrase": "I need to scroll through my email later", "context": "chatPage"},
+        {"phrase": "ah", "context": "chatPage"},
+        {"phrase": "I had a long conversation with my boss today", "context": "homePage"},
+        {"phrase": "these templates are really handy", "context": "homePage"},
+        {"phrase": "I deleted a bunch of stuff last week", "context": "homePage"},
+        {"phrase": "wow, that's a lot of chats", "context": "homePage"},
+        {"phrase": "the download took forever yesterday", "context": "modelsPage"},
+        {"phrase": "llama is my favorite model", "context": "modelsPage"},
+        {"phrase": "my laptop doesn't have much disk space", "context": "modelsPage"},
+        {"phrase": "that one's way too big for my laptop", "context": "downloadPage"},
+        {"phrase": "I've heard good things about vision models", "context": "downloadPage"},
+        {"phrase": "sorting through all these is a pain", "context": "downloadPage"},
+        {"phrase": "the title is fine for now", "context": "templatePage"},
+        {"phrase": "hmm, I'm not sure", "context": "yesNo"},
+        {"phrase": "let me think about it", "context": "yesNo"}
+    ]
+}

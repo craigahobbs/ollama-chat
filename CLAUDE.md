@@ -109,7 +109,10 @@ back-end's statics.
   with `node ../voice-commands/tools/validate.js test/voice-dev.json --commands=commands.json`. A phrase
   has one owner among the commands active together (a page's, those of the pages above it, and the
   top-level ones), so a page whose button says the words of a command active there maps that command to
-  its action - the variables page's "Start Conversation" is `chat`.
+  its action - the variables page's "Start Conversation" is `chat`. `test/voice-heldout.json` is held-out
+  cases, written from the choice model alone (each command's description, help, and examples): don't read it
+  when writing patterns; measure with it (28 voices: `--voices=all --commands=<old commands.json>
+  --commands=commands.json`), and say so if a change was tuned on it.
 - `voice/` is vendored (in git - the Python package serves it): voice-commands' library and PicoHear (library,
   its model in code - `lib/models/` - the model card, and licenses), copied from their npm packages (the
   front-end's devDependencies, in `node_modules/`) by `make voice` (in the front-end), which also compiles the
