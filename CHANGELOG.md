@@ -1,5 +1,37 @@
 # Changelog
 
+## 1.7.1 (2026-12-21)
+
+- [44428dc](https://github.com/craigahobbs/ollama-chat/commit/44428dc) - Voice: the conversation mode button no longer fails when voice control doesn't load
+
+- [d22e2a0](https://github.com/craigahobbs/ollama-chat/commit/d22e2a0) - A prompt command's argument error \("/file" with no file\) is shown on Python 3.11 - the response never ended
+
+- [19e5ae6](https://github.com/craigahobbs/ollama-chat/commit/19e5ae6) - A stopped response changes nothing more - stop, then reply: the reply no longer loses its "generating" state when the stopped response ends, and a stopped response whose conversation is deleted no longer fails
+
+- [5ce6e52](https://github.com/craigahobbs/ollama-chat/commit/5ce6e52) - Voice: voice-commands 1.0 and PicoHear 1.0, from npm - they were copied from their checkouts until they were published
+
+- [5bbe5ed](https://github.com/craigahobbs/ollama-chat/commit/5bbe5ed) - Voice: PicoHear's network trained with Kokoro's voices too \(re-vendored\)
+
+- [3680a92](https://github.com/craigahobbs/ollama-chat/commit/3680a92) - Voice: PicoHear's network trained only on speech whose license allows it \(re-vendored\)
+
+- [bad6b82](https://github.com/craigahobbs/ollama-chat/commit/bad6b82) - Voice: voice-commands' and PicoHear's simplifications \(re-vendored\)
+
+- [26f8427](https://github.com/craigahobbs/ollama-chat/commit/26f8427) - Voice: voice-commands' and PicoHear's 1.0 APIs - the commands and the model are code the page imports, nothing is fetched
+
+- [a97ef38](https://github.com/craigahobbs/ollama-chat/commit/a97ef38) - Voice: voice-commands' and PicoHear's fixes before 1.0 - a second click while voice starts doesn't open a second microphone, a model that doesn't load can be tried again without reloading the page, read aloud that's playing as voice turns on is heard as the page's, and barge-in in a quiet room
+
+- [bdf6c18](https://github.com/craigahobbs/ollama-chat/commit/bdf6c18) - Voice commands as people say them - a link's or button's label \("start conversation", "regenerate response"\), without "the", "a", or "new" - and each page's commands only there \("start a new conversation" only where its link or button is\)
+
+- [e41c22f](https://github.com/craigahobbs/ollama-chat/commit/e41c22f) - "Stop" said over a spoken reply stops it, and does nothing else - even help, which says "stop" \(what's heard over a reply was taken for its echo\)
+
+- [324610b](https://github.com/craigahobbs/ollama-chat/commit/324610b) - Voice help on a conversation with a message in the prompt starts with how to send it, and the help is shorter; reading aloud tells the voice commands only what it's reading
+
+- [feb73bb](https://github.com/craigahobbs/ollama-chat/commit/feb73bb) - Voice commands by page: the home page's commands \(its numbered lists, "choose a model"\) only there, and help says the scrolling commands
+
+- [da975fb](https://github.com/craigahobbs/ollama-chat/commit/da975fb) - Quiet by default, as with -q: no serving message or access logging unless -a - while a response generates, the page polls, and each poll was a line
+
+- [345d555](https://github.com/craigahobbs/ollama-chat/commit/345d555) - The front-end is JavaScript \(ES modules\), with voice control and conversation mode - speech recognition \(voice-commands, PicoHear\) and speech synthesis \(PicoVox\), in the page
+
 ## 1.7.0 (2026-11-25)
 
 - [17ea3c8](https://github.com/craigahobbs/ollama-chat/commit/17ea3c8) - Read Aloud: use MarkdownUp's voice playback \(chisel 2.6\) - remove the vendored PicoVox and the voice functions
