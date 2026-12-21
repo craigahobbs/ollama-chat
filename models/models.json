@@ -3,7 +3,7 @@
         "name": "alfred",
         "description": "A robust conversational model designed to be used for both chat and instruct use cases.",
         "modified": "2023-11-19",
-        "downloads": 380000,
+        "downloads": 381200,
         "capabilities": [],
         "variants": [
             {
@@ -38,7 +38,7 @@
         "name": "athene-v2",
         "description": "Athene-V2 is a 72B parameter model which excels at code completion, mathematics, and log extraction tasks.",
         "modified": "2024-11-15",
-        "downloads": 638100,
+        "downloads": 639000,
         "capabilities": [
             "tools"
         ],
@@ -54,7 +54,7 @@
         "name": "autotrust-jev",
         "description": "AutoTrust\u2019s decision models return choices, yes/no probabilities, and ratings for the questions you supply",
         "modified": "2026-11-04",
-        "downloads": 134200,
+        "downloads": 136700,
         "capabilities": [
             "vision",
             "decision"
@@ -116,7 +116,7 @@
         "name": "bakllava",
         "description": "BakLLaVA is a multimodal model consisting of the Mistral 7B base model augmented with the LLaVA  architecture.",
         "modified": "2023-12-13",
-        "downloads": 960600,
+        "downloads": 963900,
         "capabilities": [
             "vision"
         ],
@@ -132,7 +132,7 @@
         "name": "beam",
         "description": "Beam is an open model by Reflection designed to deliver strong performance for areas such as agentic tool use, coding and general reasoning with an emphasis on token efficient usage.",
         "modified": "2026-10-16",
-        "downloads": 96200,
+        "downloads": 97800,
         "capabilities": [
             "tools",
             "thinking"
@@ -150,7 +150,7 @@
         "name": "bespoke-minicheck",
         "description": "A state-of-the-art fact-checking model developed by Bespoke Labs.",
         "modified": "2024-09-18",
-        "downloads": 579700,
+        "downloads": 580800,
         "capabilities": [],
         "variants": [
             {
@@ -164,7 +164,7 @@
         "name": "bge-large",
         "description": "Embedding model from BAAI mapping texts to vectors.",
         "modified": "2024-08-07",
-        "downloads": 327400,
+        "downloads": 328000,
         "capabilities": [
             "embedding"
         ],
@@ -180,7 +180,7 @@
         "name": "bge-m3",
         "description": "BGE-M3 is a new model from BAAI distinguished for its versatility in Multi-Functionality, Multi-Linguality, and Multi-Granularity.",
         "modified": "2024-08-07",
-        "downloads": 9800000,
+        "downloads": 9900000,
         "capabilities": [
             "embedding"
         ],
@@ -196,7 +196,7 @@
         "name": "bonsai-2",
         "description": "Bonsai 2 from Prism ML is a family of vision models built for ternary weights \u2013 smaller models with close to full-precision quality.",
         "modified": "2026-10-16",
-        "downloads": 315700,
+        "downloads": 320100,
         "capabilities": [
             "vision",
             "tools",
@@ -229,7 +229,7 @@
         "name": "clef",
         "description": "Clef is a 27B multimodal model created by Cloudflare that turns a state and a schema of typed questions into decisions.",
         "modified": "2026-10-14",
-        "downloads": 192500,
+        "downloads": 195700,
         "capabilities": [
             "vision",
             "decision"
@@ -252,7 +252,7 @@
         "name": "clef-2",
         "description": "Cloudflare's multimodal decision model that turns text, JSON and images into choices, yes/no probabilities and scores.",
         "modified": "2026-12-17",
-        "downloads": 12600,
+        "downloads": 16700,
         "capabilities": [
             "vision",
             "decision"
@@ -275,7 +275,7 @@
         "name": "clef-flash",
         "description": "Clef-Flash is a 9B multimodal model that turns a state and a schema of typed questions into decisions.",
         "modified": "2026-10-14",
-        "downloads": 153200,
+        "downloads": 155100,
         "capabilities": [
             "vision",
             "decision"
@@ -292,7 +292,7 @@
         "name": "codebooga",
         "description": "A high-performing code instruct model created by merging two existing code models.",
         "modified": "2023-10-29",
-        "downloads": 546700,
+        "downloads": 547500,
         "capabilities": [],
         "variants": [
             {
@@ -306,7 +306,7 @@
         "name": "codegeex4",
         "description": "A versatile model for AI software development scenarios, including code completion.",
         "modified": "2024-07-09",
-        "downloads": 742200,
+        "downloads": 743100,
         "capabilities": [],
         "variants": [
             {
@@ -396,7 +396,7 @@
         "name": "codeup",
         "description": "Great code generation model based on Llama2.",
         "modified": "2023-10-29",
-        "downloads": 644700,
+        "downloads": 645500,
         "capabilities": [],
         "variants": [
             {
@@ -446,7 +446,7 @@
         "name": "cogito-2.1",
         "description": "The Cogito v2.1 LLMs are instruction tuned generative models. All models are released under MIT license for commercial use.",
         "modified": "2025-11-19",
-        "downloads": 267400,
+        "downloads": 268000,
         "capabilities": [],
         "variants": [
             {
@@ -460,7 +460,7 @@
         "name": "command-a",
         "description": "111 billion parameter model optimized for demanding enterprises that require fast, secure, and high-quality AI",
         "modified": "2025-03-13",
-        "downloads": 269500,
+        "downloads": 270100,
         "capabilities": [
             "tools"
         ],
@@ -492,7 +492,7 @@
         "name": "command-r-plus",
         "description": "Command R+ is a powerful, scalable large language model purpose-built to excel at real-world enterprise use cases.",
         "modified": "2024-08-31",
-        "downloads": 874400,
+        "downloads": 875300,
         "capabilities": [
             "tools"
         ],
@@ -508,7 +508,7 @@
         "name": "command-r7b",
         "description": "The smallest model in Cohere's R series delivers top-tier speed, efficiency, and quality to build powerful AI applications on commodity GPUs and edge devices.",
         "modified": "2025-01-16",
-        "downloads": 380700,
+        "downloads": 381700,
         "capabilities": [
             "tools"
         ],
@@ -524,7 +524,7 @@
         "name": "command-r7b-arabic",
         "description": "A new state-of-the-art version of the lightweight Command R7B model that excels in advanced Arabic language capabilities for enterprises in the Middle East and Northern Africa.",
         "modified": "2025-02-28",
-        "downloads": 227000,
+        "downloads": 227300,
         "capabilities": [
             "tools"
         ],
@@ -540,7 +540,7 @@
         "name": "d1",
         "description": "d1 is a 3B decision model from Liquid AI, built on LFM2.5-VL-3B",
         "modified": "2026-10-27",
-        "downloads": 165200,
+        "downloads": 167200,
         "capabilities": [
             "vision",
             "decision"
@@ -562,7 +562,7 @@
         "name": "d1-omni",
         "description": "d1-omni is a multimodal 600M decision model from Liquid AI",
         "modified": "2026-10-27",
-        "downloads": 133500,
+        "downloads": 135400,
         "capabilities": [
             "vision",
             "decision",
@@ -585,7 +585,7 @@
         "name": "d3",
         "description": "Turn text, structured data, and images into scored choices, yes/no answers, and ratings.",
         "modified": "2026-10-30",
-        "downloads": 249500,
+        "downloads": 253800,
         "capabilities": [
             "vision",
             "decision"
@@ -617,7 +617,7 @@
         "name": "d3.1-nano",
         "description": "A 2.2B decision model from Semantic Router Labs that answers multiple-choice, yes-or-no and rating questions about text and images.",
         "modified": "2026-12-14",
-        "downloads": 6394,
+        "downloads": 8435,
         "capabilities": [
             "vision",
             "decision"
@@ -634,7 +634,7 @@
         "name": "dbrx",
         "description": "DBRX is an open, general-purpose LLM created by Databricks.",
         "modified": "2024-04-16",
-        "downloads": 406500,
+        "downloads": 407100,
         "capabilities": [],
         "variants": [
             {
@@ -743,7 +743,7 @@
         "name": "deepseek-ocr",
         "description": "DeepSeek-OCR is a vision-language model that can perform token-efficient OCR.",
         "modified": "2025-11-19",
-        "downloads": 755500,
+        "downloads": 757100,
         "capabilities": [
             "vision"
         ],
@@ -825,7 +825,7 @@
         "name": "deepseek-v2.5",
         "description": "An upgraded version of DeekSeek-V2  that integrates the general and coding abilities of both DeepSeek-V2-Chat and DeepSeek-Coder-V2-Instruct.",
         "modified": "2024-09-11",
-        "downloads": 332700,
+        "downloads": 333300,
         "capabilities": [],
         "variants": [
             {
@@ -853,7 +853,7 @@
         "name": "deepseek-v3.1",
         "description": "DeepSeek-V3.1-Terminus is a hybrid model that supports both thinking mode and non-thinking mode.",
         "modified": "2025-09-27",
-        "downloads": 783900,
+        "downloads": 784600,
         "capabilities": [
             "tools",
             "thinking"
@@ -870,7 +870,7 @@
         "name": "deepseek-v4-pro",
         "description": "DeepSeek-V4-Pro is a frontier Mixture-of-Experts model with a large context window and three reasoning modes.",
         "modified": "2026-08-13",
-        "downloads": 570800,
+        "downloads": 573400,
         "capabilities": [
             "tools",
             "thinking"
@@ -888,7 +888,7 @@
         "name": "deepseek-v4.1-flash",
         "description": "Designed for greater capability, faster inference, higher throughput, and scaling to larger models.",
         "modified": "2026-12-14",
-        "downloads": 405300,
+        "downloads": 413500,
         "capabilities": [
             "vision",
             "tools",
@@ -929,7 +929,7 @@
         "name": "devstral-2",
         "description": "123B model that excels at using tools to explore codebases, editing multiple files and power software engineering agents.",
         "modified": "2025-12-12",
-        "downloads": 451100,
+        "downloads": 454800,
         "capabilities": [
             "tools"
         ],
@@ -1067,7 +1067,7 @@
         "name": "duckdb-nsql",
         "description": "7B parameter text-to-SQL model made by MotherDuck and Numbers Station.",
         "modified": "2024-01-29",
-        "downloads": 572700,
+        "downloads": 573300,
         "capabilities": [],
         "variants": [
             {
@@ -1081,7 +1081,7 @@
         "name": "embeddinggemma",
         "description": "EmbeddingGemma is a 300M parameter embedding model from Google.",
         "modified": "2025-09-09",
-        "downloads": 3200000,
+        "downloads": 3300000,
         "capabilities": [
             "embedding"
         ],
@@ -1097,7 +1097,7 @@
         "name": "embeddinggemma-2",
         "description": "EmbeddingGemma 2 is a multimodal embedding model from Google built on the Gemma 4 architecture.",
         "modified": "2026-10-15",
-        "downloads": 365800,
+        "downloads": 371400,
         "capabilities": [
             "vision",
             "embedding",
@@ -1130,7 +1130,7 @@
         "name": "embeddinggemma-biomed",
         "description": "Google DeepMind\u2019s open embedding model for medical text and images, built on EmbeddingGemma 2 and designed to run on hardware you control.",
         "modified": "2026-12-15",
-        "downloads": 7481,
+        "downloads": 10300,
         "capabilities": [
             "vision",
             "embedding",
@@ -1148,7 +1148,7 @@
         "name": "ergo",
         "description": "Amazon's frontier open-weights model for software engineering and agentic workflows.",
         "modified": "2026-12-01",
-        "downloads": 15800,
+        "downloads": 16800,
         "capabilities": [
             "tools",
             "thinking"
@@ -1166,7 +1166,7 @@
         "name": "everythinglm",
         "description": "Uncensored Llama2 based model with support for a 16K context window.",
         "modified": "2023-12-27",
-        "downloads": 615000,
+        "downloads": 615600,
         "capabilities": [],
         "variants": [
             {
@@ -1180,7 +1180,7 @@
         "name": "exaone-deep",
         "description": "EXAONE Deep exhibits superior capabilities in various reasoning tasks including math and coding benchmarks, ranging from 2.4B to 32B parameters developed and released by LG AI Research.",
         "modified": "2025-03-19",
-        "downloads": 821500,
+        "downloads": 822100,
         "capabilities": [],
         "variants": [
             {
@@ -1204,7 +1204,7 @@
         "name": "exaone3.5",
         "description": "EXAONE 3.5 is a collection of instruction-tuned bilingual (English and Korean) generative models ranging from 2.4B to 32B parameters, developed and released by LG AI Research.",
         "modified": "2024-12-10",
-        "downloads": 658400,
+        "downloads": 659300,
         "capabilities": [],
         "variants": [
             {
@@ -1252,7 +1252,7 @@
         "name": "falcon2",
         "description": "Falcon2 is an 11B parameters causal decoder-only model built by TII and trained over 5T tokens.",
         "modified": "2024-05-14",
-        "downloads": 584000,
+        "downloads": 584600,
         "capabilities": [],
         "variants": [
             {
@@ -1295,7 +1295,7 @@
         "name": "firefunction-v2",
         "description": "An open weights function calling model based on Llama 3, competitive with GPT-4o function calling capabilities.",
         "modified": "2024-07-18",
-        "downloads": 567400,
+        "downloads": 567900,
         "capabilities": [
             "tools"
         ],
@@ -1311,7 +1311,7 @@
         "name": "flint",
         "description": "Flint is a 39.8 billion-parameter mixture-of-experts model from Recursive, built for coding agents.",
         "modified": "2026-10-22",
-        "downloads": 160100,
+        "downloads": 161900,
         "capabilities": [
             "tools",
             "thinking"
@@ -1328,7 +1328,7 @@
         "name": "flint-1.1",
         "description": "Recursive's mixture-of-experts model for coding agents, with 39.8B total parameters, about 2.5B active per token, and a 256K context window.",
         "modified": "2026-12-02",
-        "downloads": 43200,
+        "downloads": 45800,
         "capabilities": [
             "tools",
             "thinking"
@@ -1345,7 +1345,7 @@
         "name": "functiongemma",
         "description": "FunctionGemma is a specialized version of Google's Gemma 3 270M model fine-tuned explicitly for function calling.",
         "modified": "2025-12-18",
-        "downloads": 256700,
+        "downloads": 258000,
         "capabilities": [
             "tools"
         ],
@@ -1461,7 +1461,7 @@
         "name": "gemma4",
         "description": "Gemma 4 models are designed to deliver frontier-level performance at each size. They are well-suited for reasoning, agentic workflows, coding, and multimodal understanding.",
         "modified": "2026-10-12",
-        "downloads": 31700000,
+        "downloads": 31800000,
         "capabilities": [
             "vision",
             "tools",
@@ -1553,7 +1553,7 @@
         "name": "glm-5.2",
         "description": "GLM-5.2 is Z.ai\u2019s flagship model for the era of long-horizon tasks.",
         "modified": "2026-06-16",
-        "downloads": 406000,
+        "downloads": 406900,
         "capabilities": [
             "tools",
             "thinking"
@@ -1571,7 +1571,7 @@
         "name": "glm-5.3",
         "description": "Z.ai's flagship model and the most capable open-weights model for coding, with major gains on long-horizon agentic tasks.",
         "modified": "2026-08-28",
-        "downloads": 524400,
+        "downloads": 525700,
         "capabilities": [
             "tools",
             "thinking"
@@ -1589,7 +1589,7 @@
         "name": "glm-5.3-flash",
         "description": "Z.ai's first natively multimodal model, approaching Claude Opus 4.8 on coding and agentic benchmarks with just 18B active parameters.",
         "modified": "2026-08-26",
-        "downloads": 286700,
+        "downloads": 289300,
         "capabilities": [
             "vision",
             "tools",
@@ -1608,7 +1608,7 @@
         "name": "glm-5.4",
         "description": "GLM-5.4 is Z.ai\u2019s new flagship model built on a Loop Transformer architecture.",
         "modified": "2026-12-01",
-        "downloads": 69000,
+        "downloads": 72000,
         "capabilities": [
             "vision",
             "tools",
@@ -1658,7 +1658,7 @@
         "name": "goliath",
         "description": "A language model created by combining two fine-tuned Llama 2 70B models into one.",
         "modified": "2023-11-17",
-        "downloads": 539400,
+        "downloads": 540300,
         "capabilities": [],
         "variants": [
             {
@@ -1706,7 +1706,7 @@
         "name": "gpt-oss-safeguard",
         "description": "gpt-oss-safeguard-20b and gpt-oss-safeguard-120b are safety reasoning models built-upon gpt-oss",
         "modified": "2025-10-29",
-        "downloads": 198500,
+        "downloads": 198800,
         "capabilities": [
             "tools",
             "thinking"
@@ -1757,7 +1757,7 @@
         "name": "granite-embedding",
         "description": "The IBM Granite Embedding 30M and 278M models models are text-only dense biencoder embedding models, with 30M available in English only and 278M serving multilingual use cases.",
         "modified": "2024-12-18",
-        "downloads": 478500,
+        "downloads": 480500,
         "capabilities": [
             "embedding"
         ],
@@ -1799,7 +1799,7 @@
         "name": "granite3-guardian",
         "description": "The IBM Granite Guardian 3.0 2B and 8B models are designed to detect risks in prompts and/or responses.",
         "modified": "2024-11-19",
-        "downloads": 372800,
+        "downloads": 373200,
         "capabilities": [],
         "variants": [
             {
@@ -1860,7 +1860,7 @@
         "name": "granite3.1-moe",
         "description": "The IBM Granite 1B and 3B models are long-context mixture of experts (MoE) Granite models from IBM designed for low latency usage.",
         "modified": "2025-01-17",
-        "downloads": 3100000,
+        "downloads": 3200000,
         "capabilities": [
             "tools"
         ],
@@ -1881,7 +1881,7 @@
         "name": "granite3.2",
         "description": "Granite-3.2 is a family of long-context AI models from IBM Granite fine-tuned for thinking capabilities.",
         "modified": "2025-02-26",
-        "downloads": 506200,
+        "downloads": 506700,
         "capabilities": [
             "tools"
         ],
@@ -1966,7 +1966,7 @@
         "name": "granite4.1",
         "description": "IBM Granite Models are a family of enterprise-ready, open foundation models that support multilingual capabilities, coding, retrieval-augmented generation (RAG), tool use, and structured JSON output. Released under Apache 2.0 license.",
         "modified": "2026-05-19",
-        "downloads": 787100,
+        "downloads": 791100,
         "capabilities": [
             "tools"
         ],
@@ -1992,7 +1992,7 @@
         "name": "granite4.1-guardian",
         "description": "Granite Guardian 4.1 is a specialized safety and judging model from IBM Research that evaluates whether LLM prompts and responses meet specified harm criteria.",
         "modified": "2026-06-10",
-        "downloads": 74200,
+        "downloads": 75100,
         "capabilities": [
             "tools",
             "thinking"
@@ -2009,7 +2009,7 @@
         "name": "granite4.2",
         "description": "IBM Granite Models are a family of enterprise-ready, open foundation models that support multilingual capabilities, coding, retrieval-augmented generation (RAG), tool use, thinking and structured JSON output. Released under Apache 2.0 license.",
         "modified": "2026-08-27",
-        "downloads": 426600,
+        "downloads": 430900,
         "capabilities": [],
         "variants": [
             {
@@ -2064,7 +2064,7 @@
         "name": "hy4",
         "description": "Tencent's flagship 770B open-weight model for coding, office work and research, with a 1M-token context and image and video understanding.",
         "modified": "2026-11-19",
-        "downloads": 20000,
+        "downloads": 20900,
         "capabilities": [
             "vision",
             "tools",
@@ -2083,7 +2083,7 @@
         "name": "inkling-2-mini",
         "description": "Thinking Machines' small open-weights model: 26B parameters, 5.4B active, with looped layers for more computation per token.",
         "modified": "2026-12-15",
-        "downloads": 593000,
+        "downloads": 603300,
         "capabilities": [
             "vision",
             "tools",
@@ -2101,7 +2101,7 @@
         "name": "inkling-2-small",
         "description": "594B Mixture-of-Experts model (17B active) with image input and up to 1M tokens of context, built for agentic coding and knowledge work.",
         "modified": "2026-12-19",
-        "downloads": 28100,
+        "downloads": 30300,
         "capabilities": [
             "vision",
             "tools",
@@ -2154,7 +2154,7 @@
         "name": "kev",
         "description": "Kev scores answers to structured questions about a supplied text state in a single forward pass.",
         "modified": "2026-10-17",
-        "downloads": 79600,
+        "downloads": 81300,
         "capabilities": [
             "decision"
         ],
@@ -2170,7 +2170,7 @@
         "name": "kimi-k2.6",
         "description": "Kimi K2.6 is an open-source, native multimodal agentic model that advances practical capabilities in long-horizon coding, coding-driven design, proactive autonomous execution, and swarm-based task orchestration.",
         "modified": "2026-04-20",
-        "downloads": 555300,
+        "downloads": 557400,
         "capabilities": [
             "vision",
             "tools",
@@ -2189,7 +2189,7 @@
         "name": "kimi-k2.7-code",
         "description": "Kimi K2.7 Code is Moonshot AI's coding-focused agentic model built upon Kimi K2.6, with substantial improvements on real-world long-horizon coding tasks and roughly 30% lower thinking-token usage.",
         "modified": "2026-06-13",
-        "downloads": 286800,
+        "downloads": 287800,
         "capabilities": [
             "vision",
             "tools",
@@ -2208,7 +2208,7 @@
         "name": "kimi-k3",
         "description": "Kimi K3 is an open-weight, native multimodal agentic model and our most capable model to date.",
         "modified": "2026-07-27",
-        "downloads": 144000,
+        "downloads": 145000,
         "capabilities": [
             "vision",
             "tools",
@@ -2227,7 +2227,7 @@
         "name": "kimi-k3.1-pro",
         "description": "Kimi K3.1 Pro is an open-weight, natively multimodal agentic model and our most capable 3T-class model to date, with a 1M-token context window and major gains in coding, 3D creation, financial research, and factual accuracy.",
         "modified": "2026-11-04",
-        "downloads": 58900,
+        "downloads": 60800,
         "capabilities": [
             "vision",
             "tools",
@@ -2246,7 +2246,7 @@
         "name": "laguna-s-2.1",
         "description": "Our most capable model to date, designed for long-horizon work. 70.2% on Terminal-Bench 2.1 at 118B-A8B.",
         "modified": "2026-08-28",
-        "downloads": 232000,
+        "downloads": 233300,
         "capabilities": [
             "tools",
             "thinking"
@@ -2263,7 +2263,7 @@
         "name": "laguna-xs-2.1",
         "description": "Laguna XS 2.1 is a 33B total parameter Mixture-of-Experts model with 3B activated parameters per token designed for agentic coding and long-horizon work on a local machine.",
         "modified": "2026-08-31",
-        "downloads": 199500,
+        "downloads": 200600,
         "capabilities": [
             "tools",
             "thinking"
@@ -2280,7 +2280,7 @@
         "name": "laguna-xs.2",
         "description": "Laguna XS.2 is a 33B total parameter Mixture-of-Experts model with 3B activated parameters per token designed for agentic coding and long-horizon work on a local machine.",
         "modified": "2026-07-25",
-        "downloads": 70400,
+        "downloads": 71300,
         "capabilities": [
             "tools",
             "thinking"
@@ -2297,7 +2297,7 @@
         "name": "laya",
         "description": "Laya is a 421M decision model from Convai Innovations, fine-tuned from ModernBERT-large.",
         "modified": "2026-10-16",
-        "downloads": 78300,
+        "downloads": 79600,
         "capabilities": [
             "embedding",
             "decision"
@@ -2330,7 +2330,7 @@
         "name": "lfm2.5",
         "description": "LFM2.5-8B-A1B, an edge model built for fast, reliable tool calling on consumer hardware.",
         "modified": "2026-10-15",
-        "downloads": 468400,
+        "downloads": 471900,
         "capabilities": [
             "tools",
             "thinking"
@@ -2369,7 +2369,7 @@
         "name": "lfm3",
         "description": "LFM3-1.7B is a tri-hybrid model for local agents and specialized applications.",
         "modified": "2026-10-29",
-        "downloads": 187300,
+        "downloads": 190600,
         "capabilities": [
             "tools",
             "thinking"
@@ -2386,7 +2386,7 @@
         "name": "lfm3-audio",
         "description": "LFM3-Audio-2B is a compact, fully featured audio model.",
         "modified": "2026-10-29",
-        "downloads": 92200,
+        "downloads": 94000,
         "capabilities": [
             "vision",
             "tools",
@@ -2404,7 +2404,7 @@
         "name": "lfm3-omni",
         "description": "a single end-to-end model that understands text, images, video and audio, and answers in text and speech",
         "modified": "2026-10-29",
-        "downloads": 129600,
+        "downloads": 131900,
         "capabilities": [
             "vision",
             "tools",
@@ -2422,7 +2422,7 @@
         "name": "lfm3-vl",
         "description": "LFM3-VL-2B is a vision-language model for on-device visual understanding.",
         "modified": "2026-10-29",
-        "downloads": 109800,
+        "downloads": 111600,
         "capabilities": [
             "vision",
             "tools",
@@ -2459,7 +2459,7 @@
         "name": "llama-pro",
         "description": "An expansion of Llama 2 that specializes in integrating both general language understanding and domain-specific knowledge, particularly in programming and mathematics.",
         "modified": "2024-01-09",
-        "downloads": 990100,
+        "downloads": 991000,
         "capabilities": [],
         "variants": [
             {
@@ -2639,7 +2639,7 @@
         "name": "llama3.2",
         "description": "Meta's Llama 3.2 goes small with 1B and 3B models.",
         "modified": "2024-09-25",
-        "downloads": 90000000,
+        "downloads": 90100000,
         "capabilities": [
             "tools"
         ],
@@ -2777,7 +2777,7 @@
         "name": "magicoder",
         "description": "\ud83c\udfa9 Magicoder is a family of 7B parameter models trained on 75K synthetic instruction data using OSS-Instruct, a novel approach to enlightening LLMs with open-source code snippets.",
         "modified": "2023-12-05",
-        "downloads": 601000,
+        "downloads": 601600,
         "capabilities": [],
         "variants": [
             {
@@ -2808,7 +2808,7 @@
         "name": "marco-o1",
         "description": "An open large reasoning model for real-world solutions by the Alibaba International Digital Commerce Group (AIDC-AI).",
         "modified": "2024-12-04",
-        "downloads": 244600,
+        "downloads": 244900,
         "capabilities": [],
         "variants": [
             {
@@ -2822,7 +2822,7 @@
         "name": "mathstral",
         "description": "Math\u03a3tral: a 7B model designed for math reasoning and scientific discovery by Mistral AI.",
         "modified": "2024-07-16",
-        "downloads": 610300,
+        "downloads": 610900,
         "capabilities": [],
         "variants": [
             {
@@ -2836,7 +2836,7 @@
         "name": "medgemma",
         "description": "MedGemma is a collection of Gemma 3 variants that are trained for performance on medical text and image comprehension.",
         "modified": "2026-04-16",
-        "downloads": 537700,
+        "downloads": 539300,
         "capabilities": [
             "vision"
         ],
@@ -2857,7 +2857,7 @@
         "name": "medgemma1.5",
         "description": "MedGemma 1.5 4B is an updated version of the MedGemma 4B model.",
         "modified": "2026-04-16",
-        "downloads": 268300,
+        "downloads": 269500,
         "capabilities": [
             "vision"
         ],
@@ -2873,7 +2873,7 @@
         "name": "medgemma2",
         "description": "Google's most advanced open model for health AI, built for real-world clinical workflows.",
         "modified": "2026-12-03",
-        "downloads": 77700,
+        "downloads": 82200,
         "capabilities": [
             "vision",
             "tools",
@@ -2897,7 +2897,7 @@
         "name": "meditron",
         "description": "Open-source medical large language model adapted from Llama 2 to the medical domain.",
         "modified": "2023-12-05",
-        "downloads": 989800,
+        "downloads": 993100,
         "capabilities": [],
         "variants": [
             {
@@ -2916,7 +2916,7 @@
         "name": "medllama2",
         "description": "Fine-tuned Llama 2 model to answer medical questions based on an open source medical dataset.",
         "modified": "2023-10-29",
-        "downloads": 785100,
+        "downloads": 788200,
         "capabilities": [],
         "variants": [
             {
@@ -2930,7 +2930,7 @@
         "name": "megadolphin",
         "description": "MegaDolphin-2.2-120b is a transformation of Dolphin-2.2-70b created by interleaving the model with itself.",
         "modified": "2024-01-11",
-        "downloads": 613000,
+        "downloads": 613500,
         "capabilities": [],
         "variants": [
             {
@@ -2944,7 +2944,7 @@
         "name": "mimo-v2.6",
         "description": "MiMo-V2.6-Distill-Qwen-9B is Xiaomi MiMo\u2019s 9B model for code and agent workflows",
         "modified": "2026-11-03",
-        "downloads": 265900,
+        "downloads": 272900,
         "capabilities": [
             "vision",
             "tools",
@@ -2962,7 +2962,7 @@
         "name": "mimo-v2.6-flash",
         "description": "Xiaomi's efficiency-balanced MiMo-V2.6 checkpoint, with 309B total parameters, 15B active, omnimodal input, and a 1M token context.",
         "modified": "2026-09-22",
-        "downloads": 27000,
+        "downloads": 27900,
         "capabilities": [
             "vision",
             "tools",
@@ -2981,7 +2981,7 @@
         "name": "mimo-v2.6-pro",
         "description": "Xiaomi's flagship MiMo-V2.6 checkpoint, with 1.02T total parameters, 42B active, omnimodal input, and a 1M token context.",
         "modified": "2026-09-22",
-        "downloads": 25500,
+        "downloads": 26500,
         "capabilities": [
             "vision",
             "tools",
@@ -3016,7 +3016,7 @@
         "name": "minicpm-v4.5",
         "description": "A GPT-4o Level MLLM for Single Image, Multi Image and High-FPS Video Understanding on Your Phone",
         "modified": "2026-06-02",
-        "downloads": 107900,
+        "downloads": 109300,
         "capabilities": [
             "vision"
         ],
@@ -3032,7 +3032,7 @@
         "name": "minicpm-v4.6",
         "description": "A Pocket-Sized MLLM for Ultra-Efficient Image and Video Understanding on Your Phone",
         "modified": "2026-06-02",
-        "downloads": 140800,
+        "downloads": 142300,
         "capabilities": [
             "vision"
         ],
@@ -3048,7 +3048,7 @@
         "name": "minimax-m3",
         "description": "MiniMax M3: Coding & Agentic Frontier. 1M context window. Native Multimodality.",
         "modified": "2026-06-01",
-        "downloads": 572900,
+        "downloads": 575500,
         "capabilities": [
             "vision",
             "tools",
@@ -3067,7 +3067,7 @@
         "name": "minimax-m3.1-flash",
         "description": "As a next-generation Flash model, M3.1 Flash delivers a generational leap in agentic tasks, coding, Computer Use and cybersecurity, while making online inference nearly three times faster and reducing usage costs by 70%.",
         "modified": "2026-10-19",
-        "downloads": 75500,
+        "downloads": 76600,
         "capabilities": [
             "vision",
             "tools",
@@ -3129,7 +3129,7 @@
         "name": "mistral-5-flash",
         "description": "Mistral's 422B open-weight model for agentic and coding work, with 24.1B active parameters, a 1M-token context and text and image input.",
         "modified": "2026-12-19",
-        "downloads": 2004,
+        "downloads": 5403,
         "capabilities": [
             "tools",
             "thinking"
@@ -3146,7 +3146,7 @@
         "name": "mistral-5-nano",
         "description": "Mistral's 95B open-weight model with 6.7B active parameters, a 1M-token context and text and image input.",
         "modified": "2026-12-19",
-        "downloads": 4154,
+        "downloads": 13600,
         "capabilities": [
             "tools",
             "thinking"
@@ -3179,7 +3179,7 @@
         "name": "mistral-large-4",
         "description": "Mistral Large 4 is Mistral's open-weight, general-purpose multimodal model. Its granular Mixture-of-Experts design activates 52B of 1.05T total parameters, with a 1.6B vision encoder handling images.",
         "modified": "2026-10-06",
-        "downloads": 56400,
+        "downloads": 57600,
         "capabilities": [
             "vision",
             "tools",
@@ -3198,7 +3198,7 @@
         "name": "mistral-medium-3.5",
         "description": "Mistral Medium 3.5 is the first flagship model of Mistral AI that merged instruction-following, reasoning, and coding in a single set of 128B weights.",
         "modified": "2026-05-05",
-        "downloads": 463400,
+        "downloads": 464200,
         "capabilities": [
             "vision",
             "tools",
@@ -3301,7 +3301,7 @@
         "name": "mistrallite",
         "description": "MistralLite is a fine-tuned model based on Mistral with enhanced capabilities of processing long contexts.",
         "modified": "2023-11-02",
-        "downloads": 566000,
+        "downloads": 566600,
         "capabilities": [],
         "variants": [
             {
@@ -3336,7 +3336,7 @@
         "name": "molmo3",
         "description": "Ai2's fully open vision-language model, with stronger multi-image, 3D and spatial understanding.",
         "modified": "2026-12-03",
-        "downloads": 123900,
+        "downloads": 134600,
         "capabilities": [
             "vision"
         ],
@@ -3357,7 +3357,7 @@
         "name": "molmoweb2",
         "description": "Ai2's open browser agents, in four sizes from 2B to 27B, that complete tasks on websites by reading screenshots.",
         "modified": "2026-12-17",
-        "downloads": 11500,
+        "downloads": 15400,
         "capabilities": [
             "vision"
         ],
@@ -3404,7 +3404,7 @@
         "name": "muse-glimmer",
         "description": "Meta's latest open model built for always-on local agents. 30B parameters, licensed under Apache 2.0 and runs on a single GPU \u2014 tuned for tool use, long tasks, and failure recovery.",
         "modified": "2026-08-28",
-        "downloads": 546000,
+        "downloads": 551300,
         "capabilities": [
             "vision",
             "tools",
@@ -3428,7 +3428,7 @@
         "name": "muse-glimmer-1.5",
         "description": "Meta's open model for coding and agents that runs on a single 24 GB GPU or a 32 GB Mac, with image input and a 1M-token context.",
         "modified": "2026-12-19",
-        "downloads": 32400,
+        "downloads": 65900,
         "capabilities": [
             "vision",
             "tools",
@@ -3446,7 +3446,7 @@
         "name": "muse-spark-open",
         "description": "Muse Spark Open is a natively multimodal model with 816B total parameters (42B active) and a 1M-token context window. Built for coding and agentic work, it excels at long-horizon tasks, complex software engineering, and multi-step reasoning.",
         "modified": "2026-10-15",
-        "downloads": 40200,
+        "downloads": 41200,
         "capabilities": [
             "vision",
             "tools",
@@ -3481,7 +3481,7 @@
         "name": "nemotron",
         "description": "Llama-3.1-Nemotron-70B-Instruct is a large language model customized by NVIDIA to improve the helpfulness of LLM generated responses to user queries.",
         "modified": "2024-10-16",
-        "downloads": 673600,
+        "downloads": 674200,
         "capabilities": [
             "tools"
         ],
@@ -3560,7 +3560,7 @@
         "name": "nemotron-3-ultra",
         "description": "NVIDIA Nemotron 3 Ultra is built for high-throughput reasoning and long-running agent workflows.",
         "modified": "2026-06-04",
-        "downloads": 177300,
+        "downloads": 178300,
         "capabilities": [
             "tools",
             "thinking"
@@ -3578,7 +3578,7 @@
         "name": "nemotron-3.5-bolt",
         "description": "Nemotron 3.5 Bolt is NVIDIA\u2019s compact vision-language model for local coding, reasoning, and tool use.",
         "modified": "2026-12-15",
-        "downloads": 158600,
+        "downloads": 164500,
         "capabilities": [
             "vision",
             "tools",
@@ -3602,7 +3602,7 @@
         "name": "nemotron-3.5-decision",
         "description": "NVIDIA's open 8B decision model returns choices, yes/no probabilities, and scores for the questions you supply",
         "modified": "2026-12-16",
-        "downloads": 26700,
+        "downloads": 36000,
         "capabilities": [
             "decision"
         ],
@@ -3647,7 +3647,7 @@
         "name": "nemotron-3.5-super",
         "description": "Nemotron 3.5 Super is NVIDIA\u2019s vision-language model for coding, reasoning, tool use, and document understanding",
         "modified": "2026-10-15",
-        "downloads": 82600,
+        "downloads": 84500,
         "capabilities": [
             "vision",
             "tools",
@@ -3665,7 +3665,7 @@
         "name": "nemotron-cascade-2",
         "description": "An open 30B MoE model from NVIDIA with 3B activated parameters that delivers strong reasoning and agentic capabilities.",
         "modified": "2026-10-19",
-        "downloads": 219400,
+        "downloads": 221500,
         "capabilities": [
             "tools",
             "thinking"
@@ -3694,7 +3694,7 @@
         "name": "nemotron-mini",
         "description": "A commercial-friendly small language model by NVIDIA optimized for roleplay, RAG QA, and function calling.",
         "modified": "2024-09-18",
-        "downloads": 770100,
+        "downloads": 770900,
         "capabilities": [
             "tools"
         ],
@@ -3710,7 +3710,7 @@
         "name": "nemotron3",
         "description": "NVIDIA Nemotron 3 Nano Omni is a multimodal large language model that unifies video, audio, image, and text understanding to support enterprise-grade Q&A, summarization, transcription, and document intelligence workflows.",
         "modified": "2026-10-18",
-        "downloads": 810100,
+        "downloads": 812800,
         "capabilities": [
             "vision",
             "tools",
@@ -3749,7 +3749,7 @@
         "name": "nexusraven",
         "description": "Nexus Raven is a 13B instruction tuned model for function calling tasks.",
         "modified": "2024-01-17",
-        "downloads": 966200,
+        "downloads": 967000,
         "capabilities": [],
         "variants": [
             {
@@ -3763,7 +3763,7 @@
         "name": "nimble",
         "description": "A 9B decision model from Bespoke Labs for fast, typed classification.",
         "modified": "2026-10-14",
-        "downloads": 162700,
+        "downloads": 164600,
         "capabilities": [
             "tools",
             "decision",
@@ -3781,7 +3781,7 @@
         "name": "nimble-v3",
         "description": "A 9B decision model from Bespoke Labs for fast classification, routing, and scoring.",
         "modified": "2026-10-13",
-        "downloads": 65300,
+        "downloads": 66900,
         "capabilities": [
             "tools",
             "decision",
@@ -3799,7 +3799,7 @@
         "name": "nomic-embed-text",
         "description": "A high-performing open embedding model with a large token context window.",
         "modified": "2024-02-21",
-        "downloads": 101300000,
+        "downloads": 101400000,
         "capabilities": [
             "embedding"
         ],
@@ -3831,7 +3831,7 @@
         "name": "north-mini-code-1.0",
         "description": "North Mini Code is Cohere's first model for developers \u2014 a 30B Mixture-of-Experts model with 3B active parameters, built for agentic software engineering.",
         "modified": "2026-06-18",
-        "downloads": 118700,
+        "downloads": 119800,
         "capabilities": [
             "tools",
             "thinking"
@@ -3848,7 +3848,7 @@
         "name": "notus",
         "description": "A 7B chat model fine-tuned with high-quality data and based on Zephyr.",
         "modified": "2023-12-29",
-        "downloads": 588300,
+        "downloads": 588800,
         "capabilities": [],
         "variants": [
             {
@@ -3862,7 +3862,7 @@
         "name": "notux",
         "description": "A top-performing mixture of experts model, fine-tuned with high-quality data.",
         "modified": "2023-12-29",
-        "downloads": 583200,
+        "downloads": 583700,
         "capabilities": [],
         "variants": [
             {
@@ -3914,7 +3914,7 @@
         "name": "nous-hermes2-mixtral",
         "description": "The Nous Hermes 2 model from Nous Research, now trained over Mixtral.",
         "modified": "2024-12-20",
-        "downloads": 634700,
+        "downloads": 635300,
         "capabilities": [],
         "variants": [
             {
@@ -3928,7 +3928,7 @@
         "name": "nuextract",
         "description": "A 3.8B model fine-tuned on a private high-quality synthetic dataset for information extraction, based on Phi-3.",
         "modified": "2024-07-22",
-        "downloads": 616200,
+        "downloads": 616900,
         "capabilities": [],
         "variants": [
             {
@@ -3942,7 +3942,7 @@
         "name": "olmo-3",
         "description": "Olmo is a series of Open language models designed to enable the science of language models. These models are pre-trained on the Dolma 3 dataset and post-trained on the Dolci datasets.",
         "modified": "2025-12-16",
-        "downloads": 520400,
+        "downloads": 521700,
         "capabilities": [
             "tools",
             "thinking"
@@ -3964,7 +3964,7 @@
         "name": "olmo-3.1",
         "description": "Olmo is a series of Open language models designed to enable the science of language models. These models are pre-trained on the Dolma 3 dataset and post-trained on the Dolci datasets.",
         "modified": "2025-12-16",
-        "downloads": 344000,
+        "downloads": 345000,
         "capabilities": [
             "tools",
             "thinking"
@@ -4000,7 +4000,7 @@
         "name": "open-orca-platypus2",
         "description": "Merge of the Open Orca OpenChat model and the Garage-bAInd Platypus 2 model. Designed for chat and code generation.",
         "modified": "2023-10-29",
-        "downloads": 551600,
+        "downloads": 552100,
         "capabilities": [],
         "variants": [
             {
@@ -4028,7 +4028,7 @@
         "name": "opencoder",
         "description": "OpenCoder is an open and reproducible code LLM family which includes 1.5B and 8B models, supporting chat in English and Chinese languages.",
         "modified": "2024-11-18",
-        "downloads": 727100,
+        "downloads": 727700,
         "capabilities": [],
         "variants": [
             {
@@ -4133,7 +4133,7 @@
         "name": "ornith",
         "description": "A self-improving family of open-source models for agentic coding",
         "modified": "2026-06-27",
-        "downloads": 881400,
+        "downloads": 885000,
         "capabilities": [
             "tools",
             "thinking"
@@ -4155,7 +4155,7 @@
         "name": "ornith-1.5",
         "description": "Chirp Chirp! \ud83d\udc26 We are introducing Ornith-1.5, a major step toward building foundation models through end-to-end self-improvement.",
         "modified": "2026-10-20",
-        "downloads": 623500,
+        "downloads": 626100,
         "capabilities": [
             "vision",
             "tools",
@@ -4188,7 +4188,7 @@
         "name": "paraphrase-multilingual",
         "description": "Sentence-transformers model that can be used for tasks like clustering or semantic search.",
         "modified": "2024-08-07",
-        "downloads": 994100,
+        "downloads": 995000,
         "capabilities": [
             "embedding"
         ],
@@ -4281,7 +4281,7 @@
         "name": "phi4-mini-reasoning",
         "description": "Phi 4 mini reasoning is a lightweight open model that balances efficiency with advanced reasoning ability.",
         "modified": "2025-05-01",
-        "downloads": 351000,
+        "downloads": 351500,
         "capabilities": [],
         "variants": [
             {
@@ -4323,7 +4323,7 @@
         "name": "phonon",
         "description": "Phonon is Gradium\u2019s text-to-speech family. It turns written text into spoken audio as it generates, making it useful for reading assistant replies, narrating passages, and adding a voice to local apps.",
         "modified": "2026-10-24",
-        "downloads": 216800,
+        "downloads": 219000,
         "capabilities": [],
         "variants": [
             {
@@ -4367,7 +4367,7 @@
         "name": "pplx-decider",
         "description": "pplx-decider is a 27B decision model from Perplexity, fine-tuned from Qwen3.8-27B",
         "modified": "2026-10-17",
-        "downloads": 94800,
+        "downloads": 95900,
         "capabilities": [
             "vision",
             "decision"
@@ -4384,7 +4384,7 @@
         "name": "pplx-decider-flash",
         "description": "pplx-decider-flash is a 4B decision model from Perplexity, built on Qwen3.5-4B",
         "modified": "2026-11-03",
-        "downloads": 92800,
+        "downloads": 94400,
         "capabilities": [
             "vision",
             "decision"
@@ -4505,7 +4505,7 @@
         "name": "qwen2.5",
         "description": "Qwen2.5 models are pretrained on Alibaba's latest large-scale dataset, encompassing up to 18 trillion tokens. The model supports up to 128K tokens and has multilingual support.",
         "modified": "2024-09-19",
-        "downloads": 51900000,
+        "downloads": 52200000,
         "capabilities": [
             "tools"
         ],
@@ -4551,7 +4551,7 @@
         "name": "qwen2.5-coder",
         "description": "The latest series of Code-Specific Qwen models, with significant improvements in code generation, code reasoning, and code fixing.",
         "modified": "2025-05-28",
-        "downloads": 25400000,
+        "downloads": 25500000,
         "capabilities": [
             "tools"
         ],
@@ -4592,7 +4592,7 @@
         "name": "qwen2.5vl",
         "description": "Flagship vision-language model of Qwen and also a significant leap from the previous Qwen2-VL.",
         "modified": "2025-05-22",
-        "downloads": 7100000,
+        "downloads": 7200000,
         "capabilities": [
             "vision"
         ],
@@ -4623,7 +4623,7 @@
         "name": "qwen3",
         "description": "Qwen3 is the latest generation of large language models in Qwen series, offering a comprehensive suite of dense and mixture-of-experts (MoE) models.",
         "modified": "2025-10-10",
-        "downloads": 48300000,
+        "downloads": 48600000,
         "capabilities": [
             "tools",
             "thinking"
@@ -4675,7 +4675,7 @@
         "name": "qwen3-coder",
         "description": "Alibaba's performant long context models for agentic and coding tasks.",
         "modified": "2025-09-23",
-        "downloads": 12100000,
+        "downloads": 12200000,
         "capabilities": [
             "tools"
         ],
@@ -4738,7 +4738,7 @@
         "name": "qwen3-next",
         "description": "The first installment in the Qwen3-Next series with strong performance in terms of both parameter efficiency and inference speed.",
         "modified": "2025-12-05",
-        "downloads": 642900,
+        "downloads": 643600,
         "capabilities": [
             "tools",
             "thinking"
@@ -4755,7 +4755,7 @@
         "name": "qwen3-vl",
         "description": "The most powerful vision-language model in the Qwen model family to date.",
         "modified": "2026-10-20",
-        "downloads": 8199999,
+        "downloads": 8300000,
         "capabilities": [
             "vision",
             "tools",
@@ -4798,7 +4798,7 @@
         "name": "qwen3.5",
         "description": "Qwen 3.5 is a family of open-source multimodal models that delivers exceptional utility and performance.",
         "modified": "2026-10-13",
-        "downloads": 30500000,
+        "downloads": 30700000,
         "capabilities": [
             "vision",
             "tools",
@@ -4941,7 +4941,7 @@
         "name": "qwen3.8-flash-next",
         "description": "This experimental preview of the architecture that will underpin Qwen4.",
         "modified": "2026-11-09",
-        "downloads": 348800,
+        "downloads": 350000,
         "capabilities": [
             "vision",
             "tools",
@@ -4960,7 +4960,7 @@
         "name": "qwen4",
         "description": "Qwen 4 is Alibaba's newest open model, is fast and efficient, built for long, multi-step work like coding, agents and everyday knowledge tasks.",
         "modified": "2026-12-15",
-        "downloads": 1800000,
+        "downloads": 1900000,
         "capabilities": [
             "vision",
             "tools",
@@ -4994,7 +4994,7 @@
         "name": "r1-1776",
         "description": "A version of the DeepSeek-R1 model that has been post trained to provide unbiased, accurate, and factual information by Perplexity.",
         "modified": "2025-02-21",
-        "downloads": 452300,
+        "downloads": 452600,
         "capabilities": [],
         "variants": [
             {
@@ -5032,7 +5032,7 @@
         "name": "reflection",
         "description": "A high-performing model trained with a new technique called Reflection-tuning that teaches a LLM to detect mistakes in its reasoning and correct course.",
         "modified": "2024-09-09",
-        "downloads": 657700,
+        "downloads": 658200,
         "capabilities": [],
         "variants": [
             {
@@ -5046,7 +5046,7 @@
         "name": "ripple-preview",
         "description": "65B dense model built for agentic coding, with up to 1M tokens of context.",
         "modified": "2026-11-09",
-        "downloads": 239100,
+        "downloads": 241300,
         "capabilities": [
             "tools",
             "thinking"
@@ -5063,7 +5063,7 @@
         "name": "rnj-1",
         "description": "Rnj-1 is a family of 8B parameter open-weight, dense models trained from scratch by Essential AI, optimized for code and STEM with capabilities on par with SOTA open-weight models.",
         "modified": "2025-12-09",
-        "downloads": 562200,
+        "downloads": 563200,
         "capabilities": [
             "tools"
         ],
@@ -5079,7 +5079,7 @@
         "name": "sailor2",
         "description": "Sailor2 are multilingual language models made for South-East Asia. Available in 1B, 8B, and 20B parameter sizes.",
         "modified": "2024-12-04",
-        "downloads": 461300,
+        "downloads": 461800,
         "capabilities": [],
         "variants": [
             {
@@ -5141,7 +5141,7 @@
         "name": "smallthinker",
         "description": "A new small reasoning model fine-tuned from the Qwen 2.5 3B Instruct model.",
         "modified": "2024-12-30",
-        "downloads": 294300,
+        "downloads": 294600,
         "capabilities": [],
         "variants": [
             {
@@ -5179,7 +5179,7 @@
         "name": "smollm2",
         "description": "SmolLM2 is a family of compact language models available in three size: 135M, 360M, and 1.7B parameters.",
         "modified": "2024-11-01",
-        "downloads": 4300000,
+        "downloads": 4400000,
         "capabilities": [
             "tools"
         ],
@@ -5241,7 +5241,7 @@
         "name": "snowflake-arctic-embed2",
         "description": "Snowflake's frontier embedding model. Arctic Embed 2.0 adds multilingual support without sacrificing English performance or scalability.",
         "modified": "2024-12-04",
-        "downloads": 539600,
+        "downloads": 540700,
         "capabilities": [
             "embedding"
         ],
@@ -5271,7 +5271,7 @@
         "name": "solar-pro",
         "description": "Solar Pro Preview: an advanced large language model (LLM) with 22 billion parameters designed to fit into a single GPU",
         "modified": "2024-09-18",
-        "downloads": 605500,
+        "downloads": 606100,
         "capabilities": [],
         "variants": [
             {
@@ -5342,7 +5342,7 @@
         "name": "stablelm-zephyr",
         "description": "A lightweight chat model allowing accurate, and responsive output without requiring high-end hardware.",
         "modified": "2023-12-27",
-        "downloads": 588800,
+        "downloads": 589400,
         "capabilities": [],
         "variants": [
             {
@@ -5442,7 +5442,7 @@
         "name": "strands-decider",
         "description": "A 2B decision model from Strands Agents for fast classification, routing, and scoring.",
         "modified": "2026-10-13",
-        "downloads": 156500,
+        "downloads": 157600,
         "capabilities": [
             "decision"
         ],
@@ -5458,7 +5458,7 @@
         "name": "tev1",
         "description": "A 4B decision model from Together AI for fast classification.",
         "modified": "2026-10-14",
-        "downloads": 255200,
+        "downloads": 257899,
         "capabilities": [
             "tools",
             "decision",
@@ -5481,7 +5481,7 @@
         "name": "tinydolphin",
         "description": "An experimental 1.1B parameter model trained on the new Dolphin 2.8 dataset by Eric Hartford and based on TinyLlama.",
         "modified": "2024-01-30",
-        "downloads": 780100,
+        "downloads": 780800,
         "capabilities": [],
         "variants": [
             {
@@ -5535,7 +5535,7 @@
         "name": "tulu3",
         "description": "T\u00fclu 3 is a leading instruction following model family, offering fully open-source data, code, and recipes by the The Allen Institute for AI.",
         "modified": "2024-12-21",
-        "downloads": 448300,
+        "downloads": 448700,
         "capabilities": [],
         "variants": [
             {
@@ -5602,7 +5602,7 @@
         "name": "wizard-vicuna",
         "description": "Wizard Vicuna is a 13B parameter model based on Llama 2 trained by MelodysDreamj.",
         "modified": "2023-10-28",
-        "downloads": 559100,
+        "downloads": 559600,
         "capabilities": [],
         "variants": [
             {
@@ -5654,7 +5654,7 @@
         "name": "wizardlm-uncensored",
         "description": "Uncensored version of Wizard LM model",
         "modified": "2023-10-28",
-        "downloads": 694400,
+        "downloads": 695000,
         "capabilities": [],
         "variants": [
             {
@@ -5725,7 +5725,7 @@
         "name": "yarn-mistral",
         "description": "An extension of Mistral to support context windows of 64K or 128K.",
         "modified": "2023-11-04",
-        "downloads": 972200,
+        "downloads": 973000,
         "capabilities": [],
         "variants": [
             {
