@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.8.1 (2026-12-21)
+
+- [8fb95bf](https://github.com/craigahobbs/ollama-chat/commit/8fb95bf) - Voice: PicoHear 1.0.1 - more commands heard right \(the voice commands' dev cases, 91.0% -> 92.9% correct, none acted 0%\), and its decoder faster
+
+- [af31c75](https://github.com/craigahobbs/ollama-chat/commit/af31c75) - The package's description and keywords say what the app does - prompt commands, conversation templates, and voice control, offline
+
 ## 1.8.0 (2026-12-21)
 
 - [44428dc](https://github.com/craigahobbs/ollama-chat/commit/44428dc) - Voice: the conversation mode button no longer fails when voice control doesn't load
