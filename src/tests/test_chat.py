@@ -1322,6 +1322,24 @@ class TestProcessCommands(unittest.TestCase):
         self.assertTrue(flags['help'].startswith('usage: /file [-h] [-n] file'))
 
 
+    def test_argument_errors(self):
+        # A command's argument error is raised - not an exit, which would end the chat's thread
+        for prompt, message in (
+            ('/file', 'the following arguments are required: file'),
+            ('/dir src', 'the following arguments are required: ext'),
+            ('/do', 'the following arguments are required: name'),
+            ('/file README.md extra', 'unrecognized arguments: extra'),
+            ('/dir src py -d deep', "argument -d: invalid int value: 'deep'"),
+            ('/do name -v var', 'argument -v: expected 2 arguments')
+        ):
+            with self.subTest(prompt=prompt):
+                flags = {}
+                with self.assertRaises(ValueError) as cm_exc:
+                    _process_commands(None, prompt, flags)
+                self.assertEqual(str(cm_exc.exception), message)
+                self.assertDictEqual(flags, {})
+
+
     def test_dir(self):
         test_files = [
             ('test.txt', 'Test 1'),

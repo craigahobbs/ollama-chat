@@ -310,14 +310,22 @@ class CommandHelpError(Exception):
     pass
 
 
-# Prompt command argument parser
-_COMMAND_PARSER_ARGS = {'prog': '/', 'add_help': False, 'exit_on_error': False}
+# Prompt command argument parser class - an argument error is raised. ArgumentParser's exits, which would end the chat's
+# thread without a word; its exit_on_error=False doesn't stop that for a missing or an unrecognized argument before
+# Python 3.12.5.
+class CommandParser(argparse.ArgumentParser):
+    def error(self, message):
+        raise ValueError(message)
+
+
+# Prompt command argument parser (its commands' parsers are CommandParser, too)
+_COMMAND_PARSER_ARGS = {'prog': '/', 'add_help': False}
 if sys.version_info >= (3, 14): # pragma: no cover
     _COMMAND_PARSER_ARGS['color'] = False
-_COMMAND_PARSER = argparse.ArgumentParser(**_COMMAND_PARSER_ARGS)
+_COMMAND_PARSER = CommandParser(**_COMMAND_PARSER_ARGS)
 _COMMAND_SUBPARSERS = _COMMAND_PARSER.add_subparsers(dest='command')
-_COMMAND_PARSER_HELP = _COMMAND_SUBPARSERS.add_parser('?', add_help=False, exit_on_error=False, help='show prompt command help')
-_COMMAND_PARSER_DIR = _COMMAND_SUBPARSERS.add_parser('dir', add_help=False, exit_on_error=False, help='include files from a directory')
+_COMMAND_PARSER_HELP = _COMMAND_SUBPARSERS.add_parser('?', add_help=False, help='show prompt command help')
+_COMMAND_PARSER_DIR = _COMMAND_SUBPARSERS.add_parser('dir', add_help=False, help='include files from a directory')
 _COMMAND_PARSER_DIR.add_argument('dir', help='the directory path')
 _COMMAND_PARSER_DIR.add_argument('ext', help='the file extension')
 _COMMAND_PARSER_DIR.add_argument('-d', dest='depth', metavar='N', type=int, default=1, help='maximum file recursion depth (default is 1)')
@@ -325,19 +333,19 @@ _COMMAND_PARSER_DIR.add_argument('-e', dest='extra_ext', metavar='EXT', action='
 _COMMAND_PARSER_DIR.add_argument('-h', dest='help', action=CommandHelpAction, help='show help')
 _COMMAND_PARSER_DIR.add_argument('-n', dest='show', action='store_true', help='respond with user prompt')
 _COMMAND_PARSER_DIR.add_argument('-x', dest='exclude', metavar='PATH', action='append', help='exclude file or directory')
-_COMMAND_PARSER_DO = _COMMAND_SUBPARSERS.add_parser('do', add_help=False, exit_on_error=False, help='execute a conversation template')
+_COMMAND_PARSER_DO = _COMMAND_SUBPARSERS.add_parser('do', add_help=False, help='execute a conversation template')
 _COMMAND_PARSER_DO.add_argument('name', help='the template name')
 _COMMAND_PARSER_DO.add_argument('-h', dest='help', action=CommandHelpAction, help='show help')
 _COMMAND_PARSER_DO.add_argument('-v', dest='var', metavar=('VAR', 'VAL'), nargs=2, action='append', help='set a template variable')
-_COMMAND_PARSER_FILE = _COMMAND_SUBPARSERS.add_parser('file', add_help=False, exit_on_error=False, help='include a file')
+_COMMAND_PARSER_FILE = _COMMAND_SUBPARSERS.add_parser('file', add_help=False, help='include a file')
 _COMMAND_PARSER_FILE.add_argument('file', help='the file path')
 _COMMAND_PARSER_FILE.add_argument('-h', dest='help', action=CommandHelpAction, help='show help')
 _COMMAND_PARSER_FILE.add_argument('-n', dest='show', action='store_true', help='respond with user prompt')
-_COMMAND_PARSER_IMAGE = _COMMAND_SUBPARSERS.add_parser('image', add_help=False, exit_on_error=False, help='include an image')
+_COMMAND_PARSER_IMAGE = _COMMAND_SUBPARSERS.add_parser('image', add_help=False, help='include an image')
 _COMMAND_PARSER_IMAGE.add_argument('image', help='the image path')
 _COMMAND_PARSER_IMAGE.add_argument('-h', dest='help', action=CommandHelpAction, help='show help')
 _COMMAND_PARSER_IMAGE.add_argument('-n', dest='show', action='store_true', help='respond with user prompt')
-_COMMAND_PARSER_URL = _COMMAND_SUBPARSERS.add_parser('url', add_help=False, exit_on_error=False, help='include a URL resource')
+_COMMAND_PARSER_URL = _COMMAND_SUBPARSERS.add_parser('url', add_help=False, help='include a URL resource')
 _COMMAND_PARSER_URL.add_argument('url', help='the resource URL')
 _COMMAND_PARSER_URL.add_argument('-h', dest='help', action=CommandHelpAction, help='show help')
 _COMMAND_PARSER_URL.add_argument('-n', dest='show', action='store_true', help='respond with user prompt')
