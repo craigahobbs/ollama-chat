@@ -23,10 +23,6 @@ GHPAGES_SRC := build/doc/
 include Makefile.base
 
 
-# The maintainer's own packages are exempt from the minimum release age
-RELEASE_AGE_EXCLUDE := chisel schema-markdown
-
-
 # Measure the models scraper's coverage, too
 COVERAGE_ARGS := $(COVERAGE_ARGS) --source src/,static/models/
 

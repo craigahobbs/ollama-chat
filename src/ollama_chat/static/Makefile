@@ -27,10 +27,6 @@ USE_JSDOM := 1
 include Makefile.base
 
 
-# The maintainer's own packages are exempt from the minimum release age
-RELEASE_AGE_EXCLUDE := bare-script element-model markdown-up picohear picovox voice-commands
-
-
 # The vendored voice files (voice/) aren't measured - the tests import them, too
 C8_ARGS := $(C8_ARGS) --exclude '**/voice/**'
 
