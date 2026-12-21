@@ -208,6 +208,13 @@ test('voice control fails to load', async () => {
     await app.voice.toggle();
     assert.equal(imports, 2);
     assert.equal(controls(win).button.dataset.state, 'off');
+
+    // The conversation mode button tries, too - there's no conversation mode
+    await navigate(win, '#view=chat');
+    await app.voice.toggleConversation();
+    assert.equal(imports, 3);
+    assert.equal(app.voice.conversationState(), null);
+    assert.equal(controls(win).said, 'Voice control failed to load: Bad module');
 });
 
 

@@ -535,7 +535,7 @@ export class VoiceControl {
             await this.start();
         }
         const {page} = this.app;
-        if (!this.voice.listening || this.conversation !== null || page.voiceContext !== chatContext) {
+        if (!this.voice?.listening || this.conversation !== null || page.voiceContext !== chatContext) {
             return null;
         }
         this.conversation = {
