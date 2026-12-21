@@ -11,9 +11,9 @@
         "jsdoc": "~4.0",
         "jsdom": "~31.3",
         "markdown-up": "~5.4",
-        "picohear": "~1.0",
+        "picohear": "~1.1",
         "picovox": "~2.0",
         "simple-esm-lint": "~1.0",
-        "voice-commands": "~1.0"
+        "voice-commands": "~1.1"
     }
 }

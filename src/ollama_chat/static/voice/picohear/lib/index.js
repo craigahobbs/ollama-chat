@@ -16,9 +16,15 @@ import {resample} from './resample.js';
 import {wordModel} from './models/wordModel.js';
 import {writtenText} from './numbers.js';
 
-export {PHONES, phraseModel} from './decoder.js';
+export {PHONES, phraseModel, phraseTriples} from './decoder.js';
 export {Resampler} from './resample.js';
 export {SAMPLE_RATE} from './features.js';
+
+
+// Whether a value is an object (not null)
+function isObject(value) {
+    return typeof value === 'object' && value !== null;
+}
 
 
 // A model module's bytes (base64 - its line breaks ignored)
@@ -68,15 +74,17 @@ export class PicoHear {
      *     two" - any case), each in the word list - or its words and their phones; or their model (phraseModel's, made
      *     ahead - a site's build, say). None ([]) expects nothing.
      * @param {Object} [options]
-     * @param {number} [options.weight=0.97] - The phrases' share of the language model, from 0 up to (not including) 1
-     *     (more finds more of them, and hears more speech that isn't one as one)
+     * @param {number} [options.weight] - The phrases' share of the language model, from 0 up to (not including) 1 - by
+     *     default 0.93 if they have triples (two words that narrow the words after them), 0.97 if not (more finds more
+     *     of them, and hears more speech that isn't one as one)
      * @throws {TypeError} The phrases aren't a list or a model, or a phrase isn't its words, or its words and their phones
      * @throws {Error} A phrase's word isn't in the word list (give its phones), or its phones aren't PHONES
      * @throws {RangeError} The weight isn't from 0 up to 1 - whatever is thrown, the phrases before are kept
      */
-    expect(phrases, {weight = 0.97} = {}) {
+    expect(phrases, {weight} = {}) {
         const model = Array.isArray(phrases) ? phraseModel(phrases.map((phrase) => this.#phrase(phrase))) : phrases;
-        if (typeof model?.words !== 'object' || model.words === null || !Array.isArray(model.pairs)) {
+        if (!isObject(model?.words) || !Array.isArray(model.pairs) ||
+            (model.triples !== undefined && (!isObject(model.triples?.contexts) || !Array.isArray(model.triples.distributions)))) {
             throw new TypeError("PicoHear: the phrases are a list, or their model (phraseModel's)");
         }
         const decoder = new Decoder(addWords(this.#words, model.words));
