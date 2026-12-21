@@ -8,7 +8,8 @@
 // over the word list's phones as a tree (a word's phones a path from the root, the word at the path's end). A
 // hypothesis is the words so far and a node of the tree (the current word's phones so far); each frame, each one may
 // stay (a blank, or its last phone again), go on into its word, or end its word (the language model scores it) and
-// begin the next. The best few (the beam) go on.
+// begin the next. The best few (the beam) go on - of those with the same last word at the same node, the best only (the
+// language model sees one word back, so their futures are the same).
 
 
 /**
@@ -226,18 +227,20 @@ export class Decoder {
      * @param {Float32Array} logProbs - Each frame's class log-probabilities (frames x 40: blank, then PHONES)
      * @param {Object} [options]
      * @param {number} [options.beam=64] - The hypotheses kept each frame
-     * @param {number} [options.lmWeight=0.7] - The language model's weight
+     * @param {number} [options.lmWeight=0.8] - The language model's weight
      * @param {number} [options.wordBonus=0] - A bonus for each word (more words, fewer merged)
      * @param {number} [options.threshold=-10] - A frame's phones less likely than this (log-probability) are skipped
+     * @param {number} [options.blankPenalty=1] - Subtracted from each frame's blank log-probability (the network says
+     *     blank a little too readily)
      * @returns {string[]} The words
      */
-    decode(logProbs, {beam = 64, lmWeight = 0.7, wordBonus = 0, threshold = -10} = {}) {
+    decode(logProbs, {beam = 64, lmWeight = 0.8, wordBonus = 0, threshold = -10, blankPenalty = 1} = {}) {
         // The word histories, shared: each history's last word and its previous history (0 is none)
         const historyWord = [-1];
         const historyPrevious = [-1];
         const historyIds = new Map();
         const extend = (history, word) => {
-            const key = `${history}:${word}`;
+            const key = history * this.boundary + word;
             let id = historyIds.get(key);
             if (id === undefined) {
                 id = historyWord.length;
@@ -279,7 +282,7 @@ export class Decoder {
 
                 // Stay: a blank, or the last phone again
                 const same = hypothesis(history, context, node, lm);
-                same.blank = logAdd(same.blank, total + logProbs[row]);
+                same.blank = logAdd(same.blank, total + logProbs[row] - blankPenalty);
                 if (node !== 0) {
                     same.phone = logAdd(same.phone, phone + logProbs[row + last]);
                 }
@@ -310,11 +313,31 @@ export class Decoder {
                     }
                 }
             }
-            hypotheses = [...next.values()];
-            for (const item of hypotheses) {
+
+            // Each hypothesis's score, and of those with the same last word at the same node - the same future, as the
+            // language model sees one word back - the best only: the beam holds different futures
+            const futures = new Map();
+            for (const item of next.values()) {
                 const expected = this.phraseLookahead.get(item.context)?.get(item.node) ?? -Infinity;
                 const lookahead = Math.max(this.lookahead[item.node] + general, expected);
                 item.score = logAdd(item.blank, item.phone) + item.lm + lmWeight * lookahead;
+                const key = item.context * this.children.length + item.node;
+                const found = futures.get(key);
+                if (found === undefined || item.score > found.score) {
+                    futures.set(key, item);
+                }
+            }
+            hypotheses = [...futures.values()];
+
+            // The beam: the best, in order - those below the beam's least score left out first (the scores alone
+            // sort faster than the hypotheses do)
+            if (hypotheses.length > beam) {
+                const scores = new Float64Array(hypotheses.length);
+                for (let ix = 0; ix < scores.length; ix += 1) {
+                    scores[ix] = hypotheses[ix].score;
+                }
+                const least = scores.sort()[scores.length - beam];
+                hypotheses = hypotheses.filter((item) => item.score >= least);
             }
             hypotheses.sort((first, second) => second.score - first.score);
             hypotheses.length = Math.min(hypotheses.length, beam);
