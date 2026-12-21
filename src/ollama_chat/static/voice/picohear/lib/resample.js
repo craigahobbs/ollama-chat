@@ -15,11 +15,18 @@ export class Resampler {
     /**
      * @param {number} inRate - The audio's sample rate (Hz)
      * @param {number} [outRate=16000] - The rate to resample it to (Hz) - PicoHear's by default
-     * @param {number} [halfWidth=8] - The filter's half width, in samples of the lower rate
+     * @throws {RangeError} A rate isn't a positive number
      */
-    constructor(inRate, outRate = SAMPLE_RATE, halfWidth = 8) {
+    constructor(inRate, outRate = SAMPLE_RATE) {
+        for (const rate of [inRate, outRate]) {
+            if (typeof rate !== 'number' || !(rate > 0 && rate < Infinity)) {
+                throw new RangeError(`PicoHear: the sample rate is ${rate}, not a positive number`);
+            }
+        }
+
+        // The filter's half width is 8 samples of the lower rate
         this.step = inRate / outRate;
-        this.width = Math.ceil(halfWidth * Math.max(1, this.step));
+        this.width = Math.ceil(8 * Math.max(1, this.step));
         this.buffer = new Float32Array(0);
         this.time = 0;
 

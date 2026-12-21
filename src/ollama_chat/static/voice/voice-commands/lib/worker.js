@@ -1,3 +1,6 @@
+// Licensed under the MIT License
+// https://github.com/craigahobbs/voice-commands/blob/main/LICENSE
+
 // The voice command worker: microphone audio in, what was heard and the command it matches out (the listening is
 // lib/listener.js)
 //

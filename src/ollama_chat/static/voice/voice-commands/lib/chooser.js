@@ -1,6 +1,14 @@
+// Licensed under the MIT License
+// https://github.com/craigahobbs/voice-commands/blob/main/LICENSE
+
 // Match what the page heard (the transcript) to the active commands of a compiled command tree - each command's
 // regular expressions, exact phrases first, then phrases with gaps ("... help ..."). Commands with slots - numbers
 // ("bet {amount}") and lists ("to {payee}") - have the matched values. And spoken help: what can be said now.
+
+
+// The compiled commands' format - what the compiler (tools/compileCommands.js) writes, and VoiceCommands takes. It
+// changes when commands compiled before can't be used: compile them again.
+export const COMMANDS_FORMAT = 1;
 
 
 // A filler sound - "hmm", "huh", "um", "uh huh" - not a command
@@ -13,33 +21,45 @@ export function isFiller(text) {
 // Normalize text for matching - lowercase words, apostrophes kept, numbers in digits ("twenty five" is "25"),
 // separated by single spaces
 export function normalizeText(text) {
-    const words = text.toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/(\d),(?=\d{3}\b)/g, '$1').replace(/[^a-z0-9']+/g, ' ')
-        .trim().split(' ');
+    const words = text.toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/(\d),(?=\d{3}\b)/g, '$1').match(/[a-z0-9']+/g) ?? [];
     const result = [];
     for (let ix = 0; ix < words.length;) {
-        // A run of number words - "a" only before "hundred" or "thousand", "and" only within a number
+        // A number's words, in English's order (as PicoHear writes one) - one to nine after the tens, "hundred" after one to
+        // ninety-nine, "thousand" once, "a" only before "hundred" or "thousand", and "and" only after one of them, before
+        // more of the number. Number words out of order are numbers of their own: "one two three" is "1 2 3", and
+        // "nineteen ninety nine" is "19 99".
         let total = 0;
-        let current = 0;
+        let group = 0;
+        let last = '';
         let end = ix;
-        for (let jx = ix; jx < words.length; jx++) {
-            const word = words[jx];
-            const next = words[jx + 1];
-            if (word in NUMBER_WORDS) {
-                current += NUMBER_WORDS[word];
-            } else if (word === 'hundred' && jx > ix) {
-                current = (current || 1) * 100;
-            } else if (word === 'thousand' && jx > ix) {
-                total += (current || 1) * 1000;
-                current = 0;
-            } else if (word === 'a' && jx === ix && (next === 'hundred' || next === 'thousand')) {
-                current = 1;
-            } else if (!(word === 'and' && jx > ix && next in NUMBER_WORDS)) {
+        for (; end < words.length; end++) {
+            const word = words[end];
+            const value = NUMBER_WORDS.get(word);
+            const next = words[end + 1];
+            if (value === 0 && last === '') {
+                last = 'zero';
+            } else if (value > 0 && (last === '' || last === 'hundred' || last === 'thousand' || last === 'and' ||
+                    (last === 'tens' && value < 10))) {
+                group += value;
+                last = value < 20 ? 'ones' : 'tens';
+            } else if (word === 'hundred' && group > 0 && group < 100) {
+                group *= 100;
+                last = word;
+            } else if (word === 'thousand' && group > 0 && total === 0) {
+                total = group * 1000;
+                group = 0;
+                last = word;
+            } else if (word === 'a' && last === '' && (next === 'hundred' || next === 'thousand')) {
+                group = 1;
+                last = word;
+            } else if (word === 'and' && (last === 'hundred' || last === 'thousand') && NUMBER_WORDS.get(next) > 0) {
+                last = word;
+            } else {
                 break;
             }
-            end = jx + 1;
         }
         if (end > ix) {
-            result.push(String(total + current));
+            result.push(String(total + group));
             ix = end;
         } else {
             result.push(words[ix++]);
@@ -101,12 +121,20 @@ function similarWords(one, two) {
 }
 
 
-// Spoken help - what can be said now, from the compiled tree's help phrases (each a command's or question's - what to say
-// of it after "you can"). With a question open: its help and the help of the commands under the context (the page) and
-// its ancestors - "You can say yes or no, or cancel the transfer." Otherwise those commands' help, then the top-level
-// commands' - "Here you can show only deposits or show them all. And anywhere, you can check your balance, ... or sign
-// out." The context and its ancestors aren't mentioned (you're there), nor the unavailable commands (sign in, when
-// signed in). Null if there's nothing to say.
+/**
+ * Spoken help - what can be said now, from the compiled commands' help phrases (each a command's or question's - what
+ * to say of it after "you can"). With a question open: its help, and the help of the commands under the context (the
+ * page) and the commands above it - "You can say yes or no, or cancel the transfer." Otherwise those commands' help,
+ * then the top-level commands' - "Here you can show only deposits or show them all. And anywhere, you can check your
+ * balance, ... or sign out." The context and the commands above it aren't mentioned (you're there).
+ *
+ * @param {Object} compiled - The compiled commands
+ * @param {Object} [options]
+ * @param {?string} [options.context = null] - The current page's command ID
+ * @param {?string} [options.question = null] - The open question's ID
+ * @param {string[]} [options.unavailable = []] - The IDs of commands not to mention (sign in, when signed in)
+ * @returns {?string} The help, to say - or null if there's nothing to say
+ */
 export function spokenHelp(compiled, {context = null, question = null, unavailable = []} = {}) {
     const {commands, help} = compiled;
     const chain = [];
@@ -116,11 +144,11 @@ export function spokenHelp(compiled, {context = null, question = null, unavailab
     }
     const skip = new Set([...chain, ...unavailable]);
     const helpUnder = (parent) => commands
-        .filter((command) => command.parent === parent && command.id in help && !skip.has(command.id))
+        .filter((command) => command.parent === parent && Object.hasOwn(help, command.id) && !skip.has(command.id))
         .map((command) => help[command.id]);
     const here = chain.flatMap(helpUnder);
     const anywhere = helpUnder(null);
-    if (question in help) {
+    if (Object.hasOwn(help, question)) {
         return `You can ${help[question]}${here.length > 0 ? `, or ${spokenList(here)}` : ''}.`;
     }
     if (here.length > 0) {
@@ -133,8 +161,8 @@ export function spokenHelp(compiled, {context = null, question = null, unavailab
 const spokenList = (items) => (items.length < 3 ? items.join(' or ') : `${items.slice(0, -1).join(', ')}, or ${items.at(-1)}`);
 
 
-const isNumberWord = (word) => word in NUMBER_WORDS || word === 'hundred' || word === 'thousand' || word === 'and' || word === 'a';
-const NUMBER_WORDS = Object.fromEntries([
+const isNumberWord = (word) => NUMBER_WORDS.has(word) || word === 'hundred' || word === 'thousand' || word === 'and' || word === 'a';
+const NUMBER_WORDS = new Map([
     ...['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen',
         'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'].map((word, ix) => [word, ix]),
     ...['twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'].map((word, ix) => [word, 20 + 10 * ix])

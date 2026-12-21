@@ -1,3 +1,6 @@
+// Licensed under the MIT License
+// https://github.com/craigahobbs/voice-commands/blob/main/LICENSE
+
 // Audio utilities for the voice worker: voice activity detection (resampling is PicoHear's)
 
 

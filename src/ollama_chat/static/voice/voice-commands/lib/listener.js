@@ -1,3 +1,6 @@
+// Licensed under the MIT License
+// https://github.com/craigahobbs/voice-commands/blob/main/LICENSE
+
 // Listening - 16 kHz microphone audio in, each utterance's transcript out. This is the voice command worker's pipeline
 // (lib/worker.js), apart from the worker so the tests can run it: it detects speech, and when the speech ends, hears it
 // (PicoHear) and matches what it heard to the active commands.
@@ -137,6 +140,12 @@ export class Listener {
         const {chooser, overlap, dictation} = this;
         const start = performance.now();
         const audio = this.heard ?? concat(this.speech);
+
+        // The utterance is over, whatever comes of hearing it - an error isn't met again at its next frame
+        this.speech = null;
+        this.heard = null;
+        this.overlap = [];
+        this.detector.reset();
         const text = this.hearer.transcribe(audio);
         const said = overlap.join(' ');
         const {'text': rest, parts, echo} = overlap.length > 0 ? removeEcho(text, said) : {text, 'parts': null, 'echo': null};
@@ -158,10 +167,6 @@ export class Listener {
             'commandWords': echo === null ? chooser.commandStart(rest) : 0, 'words': rest.split(' ').filter((word) => word !== '').length,
             'seconds': audio.length / SAMPLE_RATE, 'ms': performance.now() - start
         });
-        this.speech = null;
-        this.heard = null;
-        this.overlap = [];
-        this.detector.reset();
     }
 }
 

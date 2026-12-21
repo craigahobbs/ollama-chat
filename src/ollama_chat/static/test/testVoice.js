@@ -1301,8 +1301,38 @@ test('voice imports the vendored modules', async () => {
     const responses = new modules.Responses(responsesModel);
     assert.equal(responses.text('noItem', {'item': 'conversation', 'number': 3}), 'There\'s no conversation 3.');
     assert.deepEqual(responses.speech(), {'voice': 'female'});
-    const {checkResponses} = await import('../voice/voice-commands/lib/responses.js');
+    const {checkResponses} = await import('../voice/voice-commands/lib/index.js');
     assert.deepEqual(checkResponses(responsesModel), []);
+});
+
+
+test('voice control\'s stop commands, question, answers, and dictation commands are the real voice commands\'', async () => {
+    const win = testWindow({'getConversations': conversationsResponse}, '#view=chat');
+    const app = await testApp(win, {'voice': {'importModules': importVoice, 'speak': fakeSpeak(win)}});
+
+    // The compiled commands and the stop commands - the real voice commands throw if they aren't theirs
+    await app.voice.load();
+    const {voice} = app.voice;
+    assert.equal(voice.context, 'chatPage');
+
+    // The question, and its answers' links
+    for (const answer of ['Yes', 'No']) {
+        const asked = app.voice.askYesNo('Delete it?');
+        assert.equal(voice.question, 'yesNo');
+        await clickText(win, answer);
+        assert.equal(await asked, answer.toLowerCase());
+    }
+
+    // Dictation's commands, and conversation mode's
+    const dictated = app.voice.dictateText('Go ahead.');
+    assert.equal(voice.dictating, true);
+    assert.equal(voice.answerDictation('Hello'), true);
+    assert.equal(await dictated, 'Hello');
+    app.voice.conversation = {'id': null, 'state': null, 'turn': null, 'exchange': null, 'generating': false};
+    app.voice.listen();
+    assert.equal(voice.dictating, true);
+    assert.equal(app.voice.endConversation(), 'Conversation mode off.');
+    assert.equal(voice.dictating, false);
 });
 
 
@@ -1341,7 +1371,7 @@ test('voice commands each have an action, and each action a command', async () =
 
 
 test('voice spoken help - the page\'s commands, then those that work anywhere (not another page\'s)', async () => {
-    const {spokenHelp} = await import('../voice/voice-commands/lib/chooser.js');
+    const {spokenHelp} = await import('../voice/voice-commands/lib/index.js');
     const {'default': compiled} = await import('../voice/commands.js');
     const help = (context) => spokenHelp(compiled, {context});
     const anywhere = 'And anywhere, you can go home, dictate a message, send it, scroll up or down, scroll to the top or bottom, ' +

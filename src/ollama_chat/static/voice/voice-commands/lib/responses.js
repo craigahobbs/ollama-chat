@@ -1,3 +1,6 @@
+// Licensed under the MIT License
+// https://github.com/craigahobbs/voice-commands/blob/main/LICENSE
+
 // Spoken responses, with styles - what a site says back. The site's base responses, by key, and styles that override
 // some of them: styles the person chooses ("short replies"), and styles on during dates (holidays, a campaign).
 //

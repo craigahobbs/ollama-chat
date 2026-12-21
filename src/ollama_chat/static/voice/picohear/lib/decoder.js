@@ -55,13 +55,23 @@ function logAdd(first, second) {
  * The model of expected phrases (a site's commands - Decoder.expect's): their words' phones, and how often each word
  * follows another ('' is a phrase's start, as the word before, and its end, as the next word)
  *
- * @param {Phrase[]} phrases - The phrases
+ * @param {Phrase[]} phrases - The phrases - each with its phones (PicoHear.expect takes a phrase's words alone, each
+ *     in its word list)
  * @returns {PhraseModel}
+ * @throws {TypeError} The phrases aren't a list, or a phrase isn't its words and their phones
+ * @throws {Error} A phrase's phones aren't its words', each word's
  */
 export function phraseModel(phrases) {
+    if (!Array.isArray(phrases)) {
+        throw new TypeError('PicoHear: the phrases are a list');
+    }
     const words = {};
     const counts = new Map();
-    for (const {text, phones} of phrases) {
+    for (const [index, phrase] of phrases.entries()) {
+        if (typeof phrase?.text !== 'string' || typeof phrase.phones !== 'string') {
+            throw new TypeError(`PicoHear: phrase ${index} isn't its words and their phones ({'text', 'phones'})`);
+        }
+        const {text, phones} = phrase;
         const groups = phones.split(' | ');
         const path = ['', ...text.split(' '), ''];
         if (path.length - 2 !== groups.length || path.slice(1, -1).includes('')) {

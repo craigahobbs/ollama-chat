@@ -110,10 +110,11 @@ back-end's statics.
   has one owner among the commands active together (a page's, those of the pages above it, and the
   top-level ones), so a page whose button says the words of a command active there maps that command to
   its action - the variables page's "Start Conversation" is `chat`.
-- `voice/` is vendored (in git - neither is published): voice-commands' library and PicoHear (library,
-  its model in code - `lib/models/` - the model card, and licenses), copied from the sibling checkouts by `make voice` (in the front-end), which also
-  compiles the commands. Run it after changing `commands.json` or either sibling. The build doesn't need
-  the siblings.
+- `voice/` is vendored (in git - the Python package serves it): voice-commands' library and PicoHear (library,
+  its model in code - `lib/models/` - the model card, and licenses), copied from their npm packages (the
+  front-end's devDependencies, in `node_modules/`) by `make voice` (in the front-end), which also compiles the
+  commands (`voice-commands-compile`). Run it after changing `commands.json` or moving to a new release of either
+  package, and commit `voice/`. Only the match model's validation needs the voice-commands checkout.
 - `ollamaChat.smd` is the [schema-markdown](https://github.com/craigahobbs/schema-markdown) type model.
   It defines both the API request/response types (validated server-side in `app.py`) and the
   `OllamaChatConfig` file format. Adding or changing an endpoint means editing the `.smd` and `app.py`

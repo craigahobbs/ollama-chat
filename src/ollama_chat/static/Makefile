@@ -28,7 +28,7 @@ include Makefile.base
 
 
 # The maintainer's own packages are exempt from the minimum release age
-RELEASE_AGE_EXCLUDE := bare-script element-model markdown-up picovox
+RELEASE_AGE_EXCLUDE := bare-script element-model markdown-up picohear picovox voice-commands
 
 
 # The vendored voice files (voice/) aren't measured - the tests import them, too
@@ -44,19 +44,15 @@ help:
 
 
 # The voice files (voice/) - voice-commands' library, and PicoHear's (its model in its code, and the model card), copied
-# from their checkouts beside this repository (neither is published), and the commands (commands.json) compiled with
-# voice-commands' compiler
-VOICE_COMMANDS_DIR ?= ../../../../voice-commands
-PICOHEAR_DIR ?= ../../../../picohear
-
+# from their npm packages (the build's - package.json has their versions), and the commands (commands.json) compiled
+# with voice-commands' compiler
 .PHONY: voice
-voice:
-	$(MAKE) -C $(VOICE_COMMANDS_DIR) build/npm.build
+voice: build/npm.build
 	rm -rf voice/voice-commands voice/picohear voice/commands.js
 	mkdir -p voice/voice-commands/lib voice/picohear/lib/models
-	cp $(VOICE_COMMANDS_DIR)/lib/*.js voice/voice-commands/lib/
-	cp $(VOICE_COMMANDS_DIR)/LICENSE voice/voice-commands/
-	cp $(PICOHEAR_DIR)/lib/*.js voice/picohear/lib/
-	cp $(PICOHEAR_DIR)/lib/models/*.js $(PICOHEAR_DIR)/lib/models/README.md voice/picohear/lib/models/
-	cp $(PICOHEAR_DIR)/LICENSE voice/picohear/
-	$(NODE_SHELL) node $(VOICE_COMMANDS_DIR)/tools/compileCommands.js commands.json voice/commands.js
+	cp node_modules/voice-commands/lib/*.js voice/voice-commands/lib/
+	cp node_modules/voice-commands/LICENSE voice/voice-commands/
+	cp node_modules/picohear/lib/*.js voice/picohear/lib/
+	cp node_modules/picohear/lib/models/*.js node_modules/picohear/lib/models/README.md voice/picohear/lib/models/
+	cp node_modules/picohear/LICENSE voice/picohear/
+	$(NODE_SHELL) npx voice-commands-compile commands.json voice/commands.js

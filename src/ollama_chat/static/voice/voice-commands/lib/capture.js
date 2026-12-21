@@ -1,3 +1,6 @@
+// Licensed under the MIT License
+// https://github.com/craigahobbs/voice-commands/blob/main/LICENSE
+
 // The microphone capture audio worklet - it sends blocks of samples to the MessagePort it is given (the voice worker)
 class VoiceCapture extends globalThis.AudioWorkletProcessor {
     constructor() {

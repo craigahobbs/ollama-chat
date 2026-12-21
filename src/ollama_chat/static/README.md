@@ -10,5 +10,6 @@ statics: `make commit` runs its tests (`test/`, in jsdom), lint, documentation, 
 
 The voice commands are `commands.json` (voice-commands' choice and match model, with its development cases in
 `test/voice-dev.json`) and the spoken replies are `responses.json`. `make voice` copies voice-commands' library and
-PicoHear from their checkouts beside this repository into `voice/` and compiles the commands to `voice/commands.js` -
-run it after changing `commands.json`, voice-commands, or PicoHear, and commit `voice/`.
+PicoHear from their npm packages (`package.json` has their versions) into `voice/` and compiles the commands to
+`voice/commands.js` - run it after changing `commands.json` or moving to a new release of voice-commands or PicoHear,
+and commit `voice/`.

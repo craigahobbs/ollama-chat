@@ -1,10 +1,10 @@
-# PicoHear's model
+# PicoHear's Model
 
 The package's two model files, as the modules it imports (`networkModel.js` and `wordModel.js` - each file's bytes as
 base64, `tools/modelModule.js`).
 
 
-## The network - picohear.safetensors (networkModel.js)
+## The Network - picohear.safetensors (networkModel.js)
 
 Log-mel frames to the 39 ARPAbet phones (and CTC's blank), every 20 ms: a strided convolution, eleven residual blocks
 of a dilated depthwise convolution (dilations 1, 2, 4, 1, 2, 4, ...) and a pointwise one, 384 channels - 1,816,744
@@ -18,8 +18,9 @@ licensed to allow it:
   Chen, Povey, and Khudanpur, "LibriSpeech: an ASR corpus based on public domain audio books", ICASSP 2015;
   [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) - the network was trained on it, unchanged but for its
   features)
-- generated: the corpus's sentences (below) spoken by Phonon (a local text-to-speech model, through Ollama - Apache 2.0,
-  its model and voices), [PicoVox](https://github.com/craigahobbs/picovox) (MIT), and
+- generated: the corpus's sentences (below) spoken by [Phonon](https://ollama.com/library/phonon) (Gradium's local
+  text-to-speech model, through Ollama - its checkpoint `58f58601e4e8`: Apache 2.0, its model and voices),
+  [PicoVox](https://github.com/craigahobbs/picovox) (MIT), and
   [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (Kokoro-82M by hexgrad - Apache 2.0, its model and voices; its
   card says it was trained on permissive or non-copyrighted audio, some of it synthetic) voices - 26.5 hours; not
   macOS's, whose license is for personal, non-commercial use (they only measure, below)
@@ -28,7 +29,7 @@ Then 3 epochs with its weights quantized as exported (quantization-aware). The b
 LibriSpeech dev-clean.
 
 
-## The words and language model - words.bin (wordModel.js)
+## The Words and Language Model - words.bin (wordModel.js)
 
 The 40,000 most common words of 20.7 million words of text, and the filler sounds (`tools/fillers.js`), each with its
 phones (PicoVox's G2P); and an interpolated Kneser-Ney word bigram, its 120,000 pairs that most change it kept. The text:
@@ -39,13 +40,17 @@ LibriSpeech's dev and test sets read left out). 0.98 MB (0.51 MB with brotli).
 
 ## Results
 
-Measured once on speech the training never heard, as the package hears it (the decoder's defaults):
+Measured once on speech the training never heard, as the package hears it (the decoder's defaults - `tools/hear.js`,
+then `tools/wer.js`; the commands with `tools/hear.js --lead-in`, then `tools/commands.js`):
 
 | Test | Result |
 | --- | --- |
 | LibriSpeech test-clean (40 people reading) | 18.2% word error |
 | A banking site's 302 command cases, eight macOS voices (voice-commands' bank), with the 0.3 s of sound before the speech that a page's voice detector keeps | 87.4% found, 0.5% wrong |
 | ... its 64 cases that aren't commands | 0.6% acted on |
+
+Without that sound before the speech - a clip that starts speaking at its first sample - the first phone is often lost:
+70.5% of the commands found.
 
 The macOS voices are engines the training never heard - an earlier network, trained on other macOS voices too, found
 92.0% of their commands; it heard people a little worse (LibriSpeech test-clean 19.1%).

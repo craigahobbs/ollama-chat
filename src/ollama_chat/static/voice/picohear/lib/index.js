@@ -70,13 +70,13 @@ export class PicoHear {
      * @param {Object} [options]
      * @param {number} [options.weight=0.97] - The phrases' share of the language model, from 0 up to (not including) 1
      *     (more finds more of them, and hears more speech that isn't one as one)
-     * @throws {Error} A phrase's word isn't in the word list (give its phones), or its phones aren't PHONES - the phrases
-     *     before are kept
-     * @throws {RangeError} The weight isn't from 0 up to 1
+     * @throws {TypeError} The phrases aren't a list or a model, or a phrase isn't its words, or its words and their phones
+     * @throws {Error} A phrase's word isn't in the word list (give its phones), or its phones aren't PHONES
+     * @throws {RangeError} The weight isn't from 0 up to 1 - whatever is thrown, the phrases before are kept
      */
     expect(phrases, {weight = 0.97} = {}) {
         const model = Array.isArray(phrases) ? phraseModel(phrases.map((phrase) => this.#phrase(phrase))) : phrases;
-        if (typeof model?.words !== 'object' || !Array.isArray(model.pairs)) {
+        if (typeof model?.words !== 'object' || model.words === null || !Array.isArray(model.pairs)) {
             throw new TypeError("PicoHear: the phrases are a list, or their model (phraseModel's)");
         }
         const decoder = new Decoder(addWords(this.#words, model.words));

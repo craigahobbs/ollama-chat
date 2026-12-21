@@ -1,73 +1,13 @@
-// Voice commands for a web page - everything runs in the page (a worker); no audio leaves the computer.
-//
-//   import {VoiceCommands} from 'voice-commands';
-//   import commands from './commands.js';     // commands.json, compiled (voice-commands-compile)
-//
-//   const voice = new VoiceCommands(commands);
-//   voice.addEventListener('choice', ({detail}) => run(detail.id));
-//   button.onclick = () => voice.start();
-//
-// Each utterance is heard (PicoHear - speech recognition that favors the site's phrases), and what was heard is matched
-// to the active commands (lib/chooser.js).
+// Licensed under the MIT License
+// https://github.com/craigahobbs/voice-commands/blob/main/LICENSE
+
+// Voice commands for a web page (VoiceCommands) - the microphone, the worker that hears it (lib/worker.js), and the
+// site's commands, questions, and dictation. Everything runs in the page; no audio leaves the computer.
 //
 // PicoHear runs in the worker, which imports it by the URL the page's import map gives "picohear" (a module worker has
 // no import map) - or by name, if the page has none for it (bundled, a bundler resolves it).
-//
-// Options:
-//   bargeIn - the user can talk over the page's speech (true - see speaking)
-//   echoCancellation - the browser takes the page's speech out of the microphone's audio (true). Headless Chrome garbles
-//     speech that overlaps the page's (its echo suppressor) - turn it off with headphones, or to compare.
-//   deviceId - the microphone (VoiceCommands.microphones() lists them - null, the default)
-//   stopCommands - the commands that stop the page's speech ("stop", "cancel" - their IDs): said over it, they act on an
-//     exact match of all that was heard, on any page, even when the page says their words ("stop" over help that says
-//     "stop"). Its own echo can act, too - only commands it does no harm to act on.
-// bargeIn, echoCancellation, and deviceId are properties, too - set echoCancellation and deviceId before start().
-//
-// Properties (read-only): listening, context (the page's command ID, or null), question (the open question's ID, or
-// null), and dictating (whether dictation is open).
-//
-// Events (detail):
-//   state - {state: 'loading' | 'listening' | 'off', message, microphone, deviceId} (the microphone's name and ID when
-//     listening)
-//   level - {level, noise, speaking} (dBFS - the level and the noise floor, about ten a second)
-//   speech - {} (speech started)
-//   transcript - {text, match, filler, echo, acted, dictation, commandWords, words, seconds, ms} - what was heard, the
-//     command it matches ({id, exact, values} or null), whether it's only a filler sound ("hmm"), the page's own words
-//     taken out of it (null if none - see speaking), whether it acts (a choice or answer event follows), the dictated text
-//     (null if none - see dictate), how many of its words begin like a command's phrase (of how many), the speech's
-//     length, and the time it took to hear
-//   choice - {id, values, source: 'voice', exact, text, ms} - the command to act on: the one the transcript matches (see
-//     lib/listener.js). values are its slot values ({amount: 50}, or {}).
-//   error - {code, message} - a start that fails (once - the next start tries again, the model too): code 'insecure' (the
-//     microphone needs a secure page), 'denied' (no permission for it), 'microphone' (none, or it failed), or 'load' (the
-//     worker or PicoHear didn't load); a microphone that disconnects - 'disconnected' (listening stops) - or stops
-//     sending audio ('muted'); and an error hearing - 'worker'
-//   question - {id, open, answer} - a question opened, or closed (with its answer's ID, or null)
-//   answer - {id, values, source, question} - the answer to the open question (instead of a choice event)
-//   dictation - {open, text} - dictation opened, or closed (with its text, or null)
-//
-// Questions: ask(question, {after}) while saying it - its answers (the question's commands in the match model) are
-// active, with the other commands, until an answer is chosen (the promise resolves to it), another command is (null -
-// and its choice event follows), the timeout passes after the after promise settles and the page last spoke (null), or
-// listening stops (null). The help command (ID "help" - help() says what can be said) leaves the question open.
-// answer(id) answers from a button.
-//
-// Dictation: dictate({commands, timeout, after}) - the next utterance is free text (a message, say), heard as general
-// speech, not the site's phrases - the promise resolves to {text, source: 'voice', seconds, ms}. Only the listed
-// commands act while it's open (an exact match of the whole utterance - "stop", "cancel"), and one that does closes it
-// (null - and its choice event follows) - but help, which leaves it open. A filler sound, or speech over the page's (its
-// echo garbles it), leaves it open too. Speech may pause for a second before it ends (commands end after half a second),
-// and go on for 30 seconds. It closes after the timeout, if any (null), as a question does, and when listening stops
-// (null). It and a question are never open together - each closes the other. answerDictation(text) gives it text
-// without speech (typed). cancel() closes either (null).
-//
-// speaking(text, finished) - the page is saying text until the finished promise settles. With bargeIn, the user can
-// talk over it - a command or answer acts at once (stop speaking on its event). The microphone hears the page too, even
-// with echo cancellation, so the page's words are taken out of the transcript of an utterance that overlaps its speech,
-// and only an exact match of the rest acts: "shall I send it - yes" is "yes", and the page's own "send it" is nothing
-// (but see stopCommands). Without bargeIn, the microphone is ignored while the page speaks.
 
-import {spokenHelp} from './chooser.js';
+import {COMMANDS_FORMAT, spokenHelp} from './chooser.js';
 
 
 // A module's URL, by the page's import map - or null if it has none for it. The worker imports PicoHear by its URL (a
@@ -81,7 +21,158 @@ export function moduleUrl(specifier) {
 }
 
 
+/**
+ * Voice commands for a web page: it listens to the microphone, hears each utterance (PicoHear - speech recognition in
+ * a worker, favoring the site's phrases), and matches what was heard to the site's active commands. Everything runs in
+ * the page - no audio leaves the computer.
+ *
+ * ```js
+ * import {VoiceCommands} from 'voice-commands';
+ * import commands from './commands.js';     // commands.json, compiled (voice-commands-compile)
+ *
+ * const voice = new VoiceCommands(commands);
+ * voice.addEventListener('choice', ({detail}) => run(detail.id, detail.values));
+ * button.onclick = () => voice.start();
+ * ```
+ *
+ * It is an `EventTarget`: each event is a `CustomEvent` with its values in its `detail`.
+ *
+ * **Questions.** [ask]{@link VoiceCommands#ask} a question while saying it: its answers (the question's, in the
+ * commands) are active, with the other commands, until an answer is chosen (the promise resolves to it), another
+ * command is (null - and its `choice` event follows), the timeout passes after the page last spoke (null), or
+ * listening stops (null). The help command (the ID "help" - [help]{@link VoiceCommands#help} says what can be said)
+ * leaves the question open. [answer]{@link VoiceCommands#answer} answers from a button.
+ *
+ * **Dictation.** [dictate]{@link VoiceCommands#dictate}: the next utterance is free text (a message, say), heard as
+ * general speech, not the site's phrases. Only its commands act while it's open (an exact match of the whole utterance
+ * - "stop", "cancel"), and one that does closes it (null - and its `choice` event follows) - but help, which leaves it
+ * open. A filler sound, or speech over the page's (its echo garbles it), leaves it open too. Speech may pause for a
+ * second before it ends (a command ends after half a second), and go on for 30 seconds. It and a question are never
+ * open together - each closes the other - and [cancel]{@link VoiceCommands#cancel} closes either.
+ *
+ * **The page's speech.** Tell it what the page says ([speaking]{@link VoiceCommands#speaking}). With `bargeIn`, the
+ * user can talk over it - a command or answer acts at once (stop speaking on its event). The microphone hears the page
+ * too, even with echo cancellation, so the page's words are taken out of the transcript of an utterance that overlaps
+ * its speech, and only an exact match of the rest acts: "shall I send it - yes" is "yes", and the page's own "send it"
+ * is nothing (but see the `stopCommands` option). Without `bargeIn`, the microphone is ignored while the page speaks.
+ *
+ * @extends EventTarget
+ * @property {boolean} bargeIn - Whether the user can talk over the page's speech
+ * @property {boolean} echoCancellation - Whether the browser takes the page's speech out of the microphone's audio - set
+ *     it before [start]{@link VoiceCommands#start}
+ * @property {?string} deviceId - The microphone's device ID (null - the default) - set it before
+ *     [start]{@link VoiceCommands#start}
+ * @fires VoiceCommands#state
+ * @fires VoiceCommands#level
+ * @fires VoiceCommands#speech
+ * @fires VoiceCommands#transcript
+ * @fires VoiceCommands#choice
+ * @fires VoiceCommands#answer
+ * @fires VoiceCommands#question
+ * @fires VoiceCommands#dictation
+ * @fires VoiceCommands#error
+ */
 export class VoiceCommands extends EventTarget {
+    /**
+     * Listening is loading, on, or off
+     *
+     * @event VoiceCommands#state
+     * @type {CustomEvent}
+     * @property {string} detail.state - "loading", "listening", or "off"
+     * @property {string} detail.message - The state, to show
+     * @property {string} [detail.microphone] - Listening: the microphone's name
+     * @property {string} [detail.deviceId] - Listening: the microphone's device ID
+     */
+
+    /**
+     * The microphone's level, about ten times a second
+     *
+     * @event VoiceCommands#level
+     * @type {CustomEvent}
+     * @property {number} detail.level - The level (dBFS)
+     * @property {number} detail.noise - The noise floor (dBFS)
+     * @property {boolean} detail.speaking - Whether it's speech
+     */
+
+    /**
+     * Speech started
+     *
+     * @event VoiceCommands#speech
+     * @type {CustomEvent}
+     */
+
+    /**
+     * An utterance ended, and was heard
+     *
+     * @event VoiceCommands#transcript
+     * @type {CustomEvent}
+     * @property {string} detail.text - What was heard
+     * @property {?Object} detail.match - The command it matches (`{id, exact, values}`), or null
+     * @property {boolean} detail.filler - Whether it's only a filler sound ("hmm")
+     * @property {?string} detail.echo - The page's own words taken out of it, or null if none
+     * @property {boolean} detail.acted - Whether it acts - a `choice` or `answer` event follows
+     * @property {?string} detail.dictation - The dictated text, or null if none
+     * @property {number} detail.commandWords - How many of its first words go as a command's phrase goes
+     * @property {number} detail.words - How many words it has
+     * @property {number} detail.seconds - The speech's length
+     * @property {number} detail.ms - The time it took to hear
+     */
+
+    /**
+     * A command to act on - the one the transcript matches
+     *
+     * @event VoiceCommands#choice
+     * @type {CustomEvent}
+     * @property {string} detail.id - The command's ID
+     * @property {Object} detail.values - Its slot values (`{amount: 50}`, or `{}`)
+     * @property {string} detail.source - "voice"
+     * @property {boolean} detail.exact - Whether a phrase matched exactly (not one with gaps)
+     * @property {string} detail.text - What was heard
+     * @property {number} detail.ms - The time it took to hear
+     */
+
+    /**
+     * The answer to the open question (instead of a `choice` event)
+     *
+     * @event VoiceCommands#answer
+     * @type {CustomEvent}
+     * @property {string} detail.id - The answer's ID
+     * @property {Object} detail.values - Its slot values
+     * @property {string} detail.source - "voice", or "click" (from [answer]{@link VoiceCommands#answer})
+     * @property {string} detail.question - The question's ID
+     */
+
+    /**
+     * A question opened, or closed
+     *
+     * @event VoiceCommands#question
+     * @type {CustomEvent}
+     * @property {string} detail.id - The question's ID
+     * @property {boolean} detail.open - Whether it opened
+     * @property {?string} detail.answer - Closed: its answer's ID, or null
+     */
+
+    /**
+     * Dictation opened, or closed
+     *
+     * @event VoiceCommands#dictation
+     * @type {CustomEvent}
+     * @property {boolean} detail.open - Whether it opened
+     * @property {?string} detail.text - Closed: its text, or null
+     */
+
+    /**
+     * A start that fails (once - the next start tries again, the model too): code "insecure" (the microphone needs a
+     * secure page - HTTPS, or localhost), "denied" (no permission for it), "microphone" (none, or it failed), or "load"
+     * (the worker or PicoHear didn't load). A microphone that disconnects - "disconnected" (listening stops) - or stops
+     * sending audio ("muted"). And an error hearing - "worker".
+     *
+     * @event VoiceCommands#error
+     * @type {CustomEvent}
+     * @property {string} detail.code - The error's code
+     * @property {string} detail.message - The error, to show
+     */
+
     #commands;
     #stopCommands;
     #parents;
@@ -96,36 +187,75 @@ export class VoiceCommands extends EventTarget {
     #audio = null;
     #listening = false;
 
-    // commands - the compiled commands (the module voice-commands-compile writes - its default export)
+    /**
+     * @param {Object} commands - The compiled commands - the default export of the module that voice-commands-compile
+     *     writes from a site's commands.json (not commands.json, and not another version's whose format differs)
+     * @param {Object} [options]
+     * @param {boolean} [options.bargeIn = true] - The user can talk over the page's speech
+     * @param {boolean} [options.echoCancellation = true] - The browser takes the page's speech out of the microphone's
+     *     audio. Headless Chrome's garbles speech that overlaps the page's - turn it off with headphones, or to compare.
+     * @param {?string} [options.deviceId = null] - The microphone's device ID
+     *     ([microphones]{@link VoiceCommands.microphones} lists them), or null for the default
+     * @param {string[]} [options.stopCommands = []] - The IDs of the commands that stop the page's speech ("stop",
+     *     "cancel"): said over it, they act on an exact match of all that was heard, on any page, even when the page says
+     *     their words ("stop" over help that says "stop"). The page's own echo can act, too - list only commands it does
+     *     no harm to act on.
+     * @throws {TypeError} The commands aren't the compiled commands
+     * @throws {Error} A stop command isn't a command
+     */
     constructor(commands, {bargeIn = true, echoCancellation = true, deviceId = null, stopCommands = []} = {}) {
         super();
-        if (!Array.isArray(commands?.commands)) {
-            throw new TypeError("VoiceCommands: the commands are the compiled commands - the module's default export");
+        if (commands?.format !== COMMANDS_FORMAT) {
+            throw new TypeError(
+                "VoiceCommands: the commands are the compiled commands - the module's default export, compiled by this " +
+                "version's voice-commands-compile"
+            );
         }
         this.#commands = commands;
         this.#parents = new Map(commands.commands.map(({id, parent}) => [id, parent]));
-        const unknown = stopCommands.filter((id) => !this.#parents.has(id));
-        if (unknown.length > 0) {
-            throw new Error(`VoiceCommands: the stop commands ${unknown.map((id) => `"${id}"`).join(', ')} aren't commands`);
-        }
+        this.#checkCommands(stopCommands, 'stop');
         this.#stopCommands = stopCommands;
         this.bargeIn = bargeIn;
         this.echoCancellation = echoCancellation;
         this.deviceId = deviceId;
     }
 
+    /**
+     * Whether it's listening
+     *
+     * @type {boolean}
+     * @readonly
+     */
     get listening() {
         return this.#listening;
     }
 
+    /**
+     * The context - the current page's command ID, or null
+     *
+     * @type {?string}
+     * @readonly
+     */
     get context() {
         return this.#context;
     }
 
+    /**
+     * The open question's ID, or null
+     *
+     * @type {?string}
+     * @readonly
+     */
     get question() {
         return this.#question?.id ?? null;
     }
 
+    /**
+     * Whether dictation is open
+     *
+     * @type {boolean}
+     * @readonly
+     */
     get dictating() {
         return this.#dictating !== null;
     }
@@ -135,8 +265,20 @@ export class VoiceCommands extends EventTarget {
         this.dispatchEvent(new CustomEvent(type, {detail}));
     }
 
+    // Commands' IDs, and what they're for ("stop", "dictation") - an error if any isn't a command's
+    #checkCommands(ids, kind) {
+        const unknown = ids.filter((id) => !this.#parents.has(id));
+        if (unknown.length > 0) {
+            throw new Error(`VoiceCommands: the ${kind} commands ${unknown.map((id) => `"${id}"`).join(', ')} aren't commands`);
+        }
+    }
 
-    // The microphones - [{deviceId, label}] (the labels are empty until the page has microphone permission)
+
+    /**
+     * The microphones - their labels are empty until the page has microphone permission
+     *
+     * @returns {Promise<Array<{deviceId: string, label: string}>>} The microphones (none on a page that isn't secure)
+     */
     static async microphones() {
         if (navigator.mediaDevices === undefined) {
             return [];
@@ -146,11 +288,17 @@ export class VoiceCommands extends EventTarget {
     }
 
 
-    // Load the model (start() loads it, too) - if it fails, the next call tries again
+    /**
+     * Load the speech model, ahead of listening ([start]{@link VoiceCommands#start} loads it, too). If it fails, the
+     * next call tries again.
+     *
+     * @returns {Promise<{ms: number}>} Resolves when the model is ready (ms - how long it took); rejects if the worker
+     *     or PicoHear doesn't load
+     */
     load() {
         if (this.#loading === null) {
-            const url = new URL('worker.js', import.meta.url);
-            const worker = new Worker(url, {'type': 'module'});
+            // (the URL is made in the call - a bundler finds a worker to bundle by it)
+            const worker = new Worker(new URL('./worker.js', import.meta.url), {'type': 'module'});
             let loaded = false;
             const loading = new Promise((resolve, reject) => {
                 worker.onmessage = ({data}) => {
@@ -167,11 +315,17 @@ export class VoiceCommands extends EventTarget {
                     this.#onWorkerMessage(data);
                 };
 
-                // The worker's module or one it imports doesn't load (not found, or not JavaScript)
+                // The worker's module or one it imports doesn't load (not found, or not JavaScript) - or, loaded, an error
+                // it didn't catch (hearing the microphone's audio)
                 worker.onerror = (event) => {
                     event.preventDefault();
-                    if (this.#worker === worker && !loaded) {
-                        reject(new Error(`Could not start the voice commands' worker (${url})`));
+                    if (this.#worker !== worker) {
+                        return;
+                    }
+                    if (loaded) {
+                        this.#emit('error', {'code': 'worker', 'message': event.message});
+                    } else {
+                        reject(new Error(`Could not start the voice commands' worker (worker.js, from ${import.meta.url})`));
                     }
                 };
             });
@@ -198,8 +352,13 @@ export class VoiceCommands extends EventTarget {
     }
 
 
-    // Start listening - call from a user gesture (a click), for the microphone and audio permissions. While it's starting,
-    // another call returns the same promise; stop() ends it.
+    /**
+     * Start listening - call it from a user gesture (a click), for the microphone and audio permissions. While it's
+     * starting, another call returns the same promise; [stop]{@link VoiceCommands#stop} ends it. A start that fails is
+     * an `error` event, not a rejection - `listening` says which.
+     *
+     * @returns {Promise<void>} Resolves when it's listening, or the start failed or was stopped
+     */
     start() {
         if (this.#starting === null && !this.#listening) {
             const starting = this.#open(this.#generation).finally(() => {
@@ -281,7 +440,7 @@ export class VoiceCommands extends EventTarget {
             });
             code = 'load';
             const loaded = await this.load();
-            await context.audioWorklet.addModule(new URL('capture.js', import.meta.url));
+            await context.audioWorklet.addModule(new URL('./capture.js', import.meta.url));
             if (this.#audio?.context !== context) {
                 return;
             }
@@ -313,7 +472,10 @@ export class VoiceCommands extends EventTarget {
     }
 
 
-    // Stop listening (or starting)
+    /**
+     * Stop listening (or starting) - the microphone is let go, and an open question or dictation closes (null). The
+     * model stays loaded, so the next start is quick.
+     */
     stop() {
         this.#generation += 1;
         this.#starting = null;
@@ -331,7 +493,14 @@ export class VoiceCommands extends EventTarget {
     }
 
 
-    // The page is saying text until the finished promise settles (and a moment after, for the room's echo) - see above
+    /**
+     * The page is saying text, until the finished promise settles (and a moment after, for the room's echo) - see the
+     * page's speech, above
+     *
+     * @param {string} text - What the page is saying
+     * @param {Promise} finished - Settles when the page has said it (or stopped)
+     * @returns {Promise<void>} Resolves when the speech is over for the listening
+     */
     async speaking(text, finished) {
         const speech = {text, 'hold': !this.bargeIn};
         this.#endSpeech();
@@ -367,7 +536,13 @@ export class VoiceCommands extends EventTarget {
     }
 
 
-    // Set the context - the current page's command ID (its child commands become active), or null
+    /**
+     * Set the context - the current page's command ID: its child commands become active, with those of the commands
+     * above it and the top-level ones
+     *
+     * @param {?string} id - The page's command ID, or null. A page that isn't a command (any other ID) has the
+     *     top-level commands alone.
+     */
     setContext(id) {
         this.#context = id;
         this.#postContext();
@@ -378,16 +553,34 @@ export class VoiceCommands extends EventTarget {
     }
 
 
-    // What can be said now - spoken help for the context and the open question (lib/chooser.js's spokenHelp), or null.
-    // unavailable - the IDs of commands not to mention (sign in, when signed in).
+    /**
+     * What can be said now - spoken help for the context and the open question ([spokenHelp]{@link spokenHelp})
+     *
+     * @param {Object} [options]
+     * @param {string[]} [options.unavailable = []] - The IDs of commands not to mention (sign in, when signed in)
+     * @returns {?string} The help, to say - or null if there's nothing to say
+     */
     help({unavailable = []} = {}) {
         return spokenHelp(this.#commands, {'context': this.#context, 'question': this.question, unavailable});
     }
 
 
-    // Ask a question (while or after saying it) - resolves to the answer's choice ({id, values, source}), or null. The
-    // timeout starts when the after promise settles (the question is said).
+    /**
+     * Ask a question, while or after saying it - see questions, above
+     *
+     * @param {string} question - The question's ID - one of the commands' questions
+     * @param {Object} [options]
+     * @param {number} [options.timeout = 8000] - How long to wait for an answer (ms), once the question is said and the
+     *     page isn't speaking
+     * @param {?Promise} [options.after = null] - Settles when the question is said - the timeout starts then
+     * @returns {Promise<?Object>} Resolves to the answer's choice (`{id, values, source}` - source "voice", or "click"
+     *     from [answer]{@link VoiceCommands#answer}), or null if it closes without one
+     * @throws {Error} It isn't one of the commands' questions
+     */
     ask(question, {timeout = 8000, after = null} = {}) {
+        if (question === null || this.#parents.has(question) || ![...this.#parents.values()].includes(question)) {
+            throw new Error(`VoiceCommands: "${question}" isn't a question`);
+        }
         this.cancel();
         return new Promise((resolve) => {
             const asked = {'id': question, resolve, timeout, 'timer': null, 'said': false};
@@ -398,9 +591,21 @@ export class VoiceCommands extends EventTarget {
         });
     }
 
-    // Dictate (while or after saying something) - resolves to the dictated text ({text, source, seconds, ms}), or null.
-    // The timeout (null for none) starts when the after promise settles.
+    /**
+     * Dictate, while or after saying something: the next utterance is free text - see dictation, above
+     *
+     * @param {Object} [options]
+     * @param {string[]} [options.commands = []] - The IDs of the commands that may act while it's open
+     * @param {?number} [options.timeout = null] - How long to wait for speech (ms), or null for no limit
+     * @param {?Promise} [options.after = null] - Settles when the page has said what it's saying - the timeout starts
+     *     then
+     * @returns {Promise<?Object>} Resolves to the dictated text (`{text, source: 'voice', seconds, ms}`, or `{text,
+     *     source: 'click'}` from [answerDictation]{@link VoiceCommands#answerDictation}), or null if it closes without
+     *     any
+     * @throws {Error} One of its commands isn't a command
+     */
     dictate({commands = [], timeout = null, after = null} = {}) {
+        this.#checkCommands(commands, 'dictation');
         this.cancel();
         return new Promise((resolve) => {
             const dictating = {commands, resolve, timeout, 'timer': null, 'said': false};
@@ -411,7 +616,9 @@ export class VoiceCommands extends EventTarget {
         });
     }
 
-    // Close the open question or dictation - its promise resolves to null
+    /**
+     * Close the open question or dictation - its promise resolves to null
+     */
     cancel() {
         this.#closeQuestion(null);
         this.#closeDictation(null);
@@ -437,10 +644,20 @@ export class VoiceCommands extends EventTarget {
         }
     }
 
-    // Answer the open question without speech (a button) - false if no question is open
+    /**
+     * Answer the open question without speech (from a button)
+     *
+     * @param {string} id - The answer's ID - one of the question's answers
+     * @param {Object} [values = {}] - The answer's slot values
+     * @returns {boolean} False if no question is open
+     * @throws {Error} It isn't one of the question's answers
+     */
     answer(id, values = {}) {
         if (this.#question === null) {
             return false;
+        }
+        if (this.#parents.get(id) !== this.#question.id) {
+            throw new Error(`VoiceCommands: "${id}" isn't an answer to the question "${this.#question.id}"`);
         }
         this.#closeQuestion({id, values, 'source': 'click'});
         return true;
@@ -461,7 +678,12 @@ export class VoiceCommands extends EventTarget {
         resolve(answer);
     }
 
-    // Give the open dictation its text without speech (typed) - false if no dictation is open
+    /**
+     * Give the open dictation its text without speech (typed)
+     *
+     * @param {string} text - The text
+     * @returns {boolean} False if no dictation is open
+     */
     answerDictation(text) {
         if (this.#dictating === null) {
             return false;
