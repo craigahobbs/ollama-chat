@@ -5,10 +5,10 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "ollama-chat"
 version = "1.8.0"
-description = "An Ollama chat web application"
+description = "Chat with local LLMs entirely offline: an Ollama chat client with prompt commands, conversation templates, and hands-free voice control"
 readme = "README.md"
 license = "MIT"
-keywords = ["ollama", "chatbot", "conversational AI", "artificial intelligence", "AI"]
+keywords = ["chatbot", "llm", "local-llm", "ollama"]
 authors = [
     {name = "Craig A. Hobbs", email = "craigahobbs@gmail.com"}
 ]
