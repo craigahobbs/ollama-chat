@@ -23,6 +23,8 @@ developers, or anyone wanting private, offline LLM chats.
 - Delete the most recent conversation exchange
 - View responses as Markdown or text
 - Read responses aloud with offline speech synthesis
+- ***Conversation Mode*** - talk with the model hands-free: say a message, hear its response
+- ***Voice Control*** - use the whole app by voice, with offline speech recognition
 - Save conversations as Markdown text
 - Start a conversation or template from the command line
 - Platform independent - tested on macOS, Windows, and Linux
@@ -160,6 +162,59 @@ click "Edit". On the template editor page you can update the template's title, s
 remove variables, and add or remove prompts.
 
 
+## Voice Control and Conversation Mode
+
+Ollama Chat can be used by voice, entirely offline - speech recognition and speech synthesis run in the
+browser page, and no audio leaves your computer.
+
+
+### Voice Control
+
+To turn on voice control, click the microphone button in the page's upper-right corner (the browser
+asks to use the microphone). Then say "help" at any time to hear what you can say there. Click the
+"?" button for the voice panel, which lists what you can say on the current page.
+
+Each page has its own commands - those of its links and buttons - and some work anywhere. While
+voice control is on, the lists are numbered, so you can say, for example:
+
+- on the home page: "open conversation 2", "run template 1", "delete conversation 3" (it asks first),
+  "choose a model", or "start a new conversation"
+- on the models page: "select model 4" or "download models"
+- on a conversation: "read it aloud", "pause", "read faster", "change the voice", "stop",
+  "regenerate the response", "show the thinking", or "rename the conversation"
+- anywhere: "go home", "go back", "scroll down", "scroll to the top", "dictate a message", "send it",
+  or "stop listening" (to turn off voice control)
+
+A command can be said as its link or button says it ("start conversation", "regenerate response").
+
+You can talk over a spoken reply or a response being read aloud - a command acts at once. Say "stop"
+(or "cancel", "be quiet", "enough") over a spoken reply, such as help, to stop it - and only it. But
+another command the page is saying is taken for its own voice ("send it" while help lists it) - say
+it when the reply ends. With a message in the prompt, help starts with how to send it. If the page
+hears itself on your speakers, use headphones.
+
+
+### Conversation Mode
+
+Conversation mode is a hands-free conversation with the model. To start it, click the conversation
+mode button beside a conversation's send button, or say "start conversation mode" on a conversation
+page. Then:
+
+1. Say your message - when you stop speaking, it's sent to the model
+2. The model's response is read aloud as it's generated
+3. When the response has been read, say your next message
+
+While a response is read, say "stop" to interrupt it. Say "end conversation mode" (or click "End")
+to end it - leaving the conversation ends it, too.
+
+Conversation mode's first message tells the model what's happening, along with what you said: that
+you're talking by voice, that speech recognition makes mistakes it should sound out (the words you
+most likely said, from their sounds), and that its responses are read aloud, so it should answer
+briefly in plain spoken sentences. After conversation mode, the next message you type tells the model
+it's over, so it responds as it normally would. A message shows its instructions under "Instructions
+to the model".
+
+
 ## Prompt Commands
 
 Ollama Chat supports special **prompt commands** that allow you to include files, images, and URL
@@ -223,3 +278,5 @@ To get prompt command help use the `-h` option:
 ## Development
 
 This package is developed using [python-build](https://github.com/craigahobbs/python-build#readme).
+Its front-end (`src/ollama_chat/static/`) is a JavaScript package developed using
+[javascript-build](https://github.com/craigahobbs/javascript-build#readme).

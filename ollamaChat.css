@@ -1,0 +1,267 @@
+/*
+ * Licensed under the MIT License
+ * https://github.com/craigahobbs/ollama-chat/blob/main/LICENSE
+ */
+
+
+/* Link buttons */
+.link-button {
+    color: var(--barescript-color-link);
+    cursor: pointer;
+    user-select: none;
+}
+.link-button:hover {
+    text-decoration: underline;
+}
+
+
+/* List item numbers - shown while voice control is on ("open conversation 3") */
+.voice-number {
+    display: none;
+    opacity: 0.6;
+    margin-right: 0.5em;
+}
+.voice-on .voice-number {
+    display: inline;
+}
+
+
+/* The download page's model variants */
+.variant {
+    padding-left: 2em;
+}
+
+
+/* The template editor's prompt */
+.template-prompt {
+    background-color: var(--barescript-color-background);
+    color: var(--barescript-color-foreground);
+    font-family: inherit;
+    font-size: inherit;
+    padding: 0.5em;
+    resize: none;
+    width: calc(100% - 1em);
+}
+
+
+/* A user message's instructions to the model (conversation mode's), collapsed */
+.chat-instructions {
+    font-size: 0.9em;
+    opacity: 0.75;
+}
+
+
+/* The conversation page's floating menu */
+.chat-top-space {
+    height: 2em;
+}
+.chat-menu {
+    background-color: var(--barescript-color-background-code);
+    border-radius: 0.5em;
+    display: flex;
+    flex-wrap: wrap;
+    left: 1em;
+    padding: 0.65em;
+    position: fixed;
+    top: 1em;
+    z-index: 5;
+}
+
+
+/* The conversation page's floating prompt */
+.chat-prompt {
+    align-items: center;
+    background-color: var(--barescript-color-border);
+    border-radius: 0.5em;
+    bottom: 1em;
+    display: flex;
+    gap: 0.5em;
+    left: 2em;
+    padding: 0.75em;
+    position: fixed;
+    right: 2em;
+    z-index: 5;
+}
+.chat-prompt-multiline {
+    align-items: flex-end;
+}
+#ollama-chat-prompt {
+    background-color: var(--barescript-color-background);
+    border: none;
+    color: var(--barescript-color-foreground);
+    flex: 1;
+    font-family: inherit;
+    font-size: inherit;
+    min-width: 0;
+    outline: none;
+    padding: 0.5em;
+    resize: none;
+}
+.chat-bottom-space-bar {
+    padding-bottom: 3em;
+}
+
+
+/* Above the prompt - the conversation mode's state and the read aloud playback bar */
+.chat-prompt-above {
+    align-items: center;
+    bottom: calc(100% + 0.5em);
+    display: flex;
+    flex-direction: column;
+    gap: 0.4em;
+    left: 50%;
+    position: absolute;
+    transform: translateX(-50%);
+}
+.chat-read-aloud, .chat-conversation-mode {
+    background-color: var(--barescript-color-background-code);
+    border-radius: 1em;
+    padding: 0.3em 0.9em;
+    white-space: nowrap;
+}
+.chat-read-aloud[hidden], .chat-conversation-mode[hidden] {
+    display: none;
+}
+.chat-conversation-listening::before {
+    animation: voice-pulse 1.2s ease-in-out infinite;
+    background-color: rgb(0, 120, 230);
+    border-radius: 50%;
+    content: "";
+    display: inline-block;
+    height: 0.6em;
+    margin-right: 0.5em;
+    width: 0.6em;
+}
+
+
+/* The sentence being read aloud (the CSS Custom Highlight API's highlight) - MarkdownUp's color */
+::highlight(ollama-chat-read-aloud) {
+    background-color: light-dark(rgb(0, 80, 144, 0.18), rgb(0, 130, 220, 0.5));
+}
+
+
+/* SVG buttons */
+.svg-button {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    flex-shrink: 0;
+    height: 2em;
+    padding: 0;
+    width: 2em;
+}
+.svg-button svg {
+    display: block;
+    height: 100%;
+    width: 100%;
+}
+.svg-button:hover svg {
+    opacity: 0.7;
+}
+.chat-multiline {
+    width: 1.5em;
+}
+.svg-button-background {
+    fill: var(--barescript-color-background);
+}
+.svg-button-fill {
+    fill: var(--barescript-color-foreground);
+    stroke: none;
+}
+.svg-button-stroke {
+    fill: none;
+    stroke: var(--barescript-color-foreground);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2.4;
+}
+.chat-prompt:has(.chat-conversation-mode:not([hidden])) .chat-conversation .svg-button-stroke {
+    stroke: rgb(0, 120, 230);
+}
+
+
+/* The voice controls - the voice button, the captions, and the voice panel */
+.voice-controls {
+    align-items: flex-end;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5em;
+    max-width: min(24em, calc(100vw - 2em));
+    position: fixed;
+    right: 1em;
+    top: 1em;
+    z-index: 10;
+}
+.voice-buttons {
+    align-items: center;
+    display: flex;
+    gap: 0.4em;
+}
+.voice-button, .voice-panel-button {
+    background-color: var(--barescript-color-background-code);
+    border: none;
+    border-radius: 50%;
+    color: var(--barescript-color-foreground);
+    cursor: pointer;
+}
+.voice-button {
+    box-shadow: 0 0 0 calc(var(--level, 0) * 0.5em) rgba(0, 120, 230, 0.35);
+    height: 2.6em;
+    padding: 0.5em;
+    transition: background-color 0.2s, box-shadow 0.1s;
+    width: 2.6em;
+}
+.voice-button svg {
+    display: block;
+    height: 100%;
+    width: 100%;
+}
+.voice-button path {
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+}
+.voice-button[data-state="listening"], .voice-button[data-state="hearing"] {
+    background-color: rgb(0, 120, 230);
+    color: white;
+}
+.voice-button[data-state="speaking"] {
+    background-color: rgb(40, 150, 90);
+    color: white;
+}
+.voice-button[data-state="loading"] {
+    animation: voice-pulse 1.2s ease-in-out infinite;
+}
+.voice-panel-button {
+    font-size: 0.9em;
+    height: 1.8em;
+    width: 1.8em;
+}
+.voice-caption, .voice-panel {
+    background-color: var(--barescript-color-background-code);
+    border-radius: 0.6em;
+    box-shadow: 0 0.2em 0.8em rgba(0, 0, 0, 0.2);
+    padding: 0.5em 0.8em;
+}
+.voice-caption[hidden], .voice-panel[hidden], .voice-answers[hidden] {
+    display: none;
+}
+.voice-heard {
+    font-style: italic;
+}
+.voice-quiet {
+    font-size: 0.9em;
+    opacity: 0.75;
+}
+@keyframes voice-pulse {
+    50% {
+        opacity: 0.4;
+    }
+}
+@media print {
+    .voice-controls, .chat-menu, .chat-prompt {
+        display: none;
+    }
+}
