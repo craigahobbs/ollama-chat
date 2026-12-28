@@ -37,7 +37,7 @@ help:
 
 # The voice files (voice/) - voice-commands' library, and PicoHear's (its model in its code, and the model card), copied
 # from their npm packages (the build's - package.json has their versions), and the commands (commands.json) compiled
-# with voice-commands' compiler
+# with voice-commands' compiler. They aren't linted or covered here - their own packages' tests cover them.
 .PHONY: voice
 voice: build/npm.build
 	rm -rf voice/voice-commands voice/picohear voice/commands.js
