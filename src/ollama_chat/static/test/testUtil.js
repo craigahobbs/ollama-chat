@@ -6,9 +6,9 @@ import {
     linkSeparator, linkSpace, markdownTextElements, numberElements, parseDate, parseHash, textElements
 } from '../lib/util.js';
 import {runTimers, testWindow} from './harness.js';
+import test, {mock} from 'node:test';
 import assert from 'node:assert/strict';
 import {renderElements} from 'element-model/lib/elementModel.js';
-import test from 'node:test';
 
 
 // Render element models in a test window's body
@@ -173,23 +173,25 @@ test('Page', async () => {
     assert.equal(page.closed, false);
 
     // A later call replaces the one before it
-    const called = [];
-    page.later(() => called.push(1), 100);
-    page.later(() => called.push(2), 200);
+    const replaced = mock.fn();
+    const later = mock.fn();
+    page.later(replaced, 100);
+    page.later(later, 200);
     assert.deepEqual(await runTimers(win), [200]);
-    assert.deepEqual(called, [2]);
+    assert.deepEqual([replaced.mock.callCount(), later.mock.callCount()], [0, 1]);
 
     // A closed page's timer is cleared
-    page.later(() => called.push(3), 300);
+    page.later(mock.fn(), 300);
     page.close();
     assert.equal(page.closed, true);
     assert.equal(win.timers.size, 0);
 
     // A timer that runs after the page is closed does nothing
     const page2 = new Page(app, {});
-    page2.later(() => called.push(4), 400);
+    const closed = mock.fn();
+    page2.later(closed, 400);
     const [{fn}] = win.timers.values();
     page2.closed = true;
     fn();
-    assert.deepEqual(called, [2]);
+    assert.equal(closed.mock.callCount(), 0);
 });

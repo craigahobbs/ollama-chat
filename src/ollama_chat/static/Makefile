@@ -27,10 +27,6 @@ USE_JSDOM := 1
 include Makefile.base
 
 
-# The vendored voice files (voice/) aren't measured - the tests import them, too
-C8_ARGS := $(C8_ARGS) --exclude '**/voice/**'
-
-
 clean:
 	rm -rf Makefile.base jsdoc.json
 
