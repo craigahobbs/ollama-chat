@@ -614,7 +614,7 @@ def get_system_info(unused_ctx, unused_req):
     # Compute the total memory
     if platform.system() == "Windows": # pragma: no cover
         memory_status = MEMORYSTATUSEX()
-        # pylint: disable-next=invalid-name, attribute-defined-outside-init
+        # pylint: disable-next=invalid-name
         memory_status.dwLength = ctypes.sizeof(MEMORYSTATUSEX)
         ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(memory_status))
         total_memory = memory_status.ullTotalPhys

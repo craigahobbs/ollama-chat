@@ -27,7 +27,6 @@ Local Makefile overrides:
 - no `SPHINX_DOC` — `doc` is a custom recipe (README, `static/*`, `ollamaChat.smd`, and the front-end's
   `lib/`, `ollamaChat.css`, and `responses.json`, used by `static/models.html`)
 - `commit` also depends on `test-app`; `clean` also cleans the front-end
-- `lint` also runs pylint on `static/models/models.py`
 
 Package-specific targets:
 
