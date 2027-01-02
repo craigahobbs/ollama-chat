@@ -8,7 +8,7 @@
 // (lib/models/)
 
 import {Decoder, phraseModel} from './decoder.js';
-import {SAMPLE_RATE, logMel} from './features.js';
+import {SAMPLE_RATE, SILENCE, logMel} from './features.js';
 import {addWords, parseWords} from './words.js';
 import {Hearer} from './model.js';
 import {networkModel} from './models/networkModel.js';
@@ -75,7 +75,7 @@ export class PicoHear {
      *     ahead - a site's build, say). None ([]) expects nothing.
      * @param {Object} [options]
      * @param {number} [options.weight] - The phrases' share of the language model, from 0 up to (not including) 1 - by
-     *     default 0.93 if they have triples (two words that narrow the words after them), 0.97 if not (more finds more
+     *     default 0.88 if they have triples (two words that narrow the words after them), 0.97 if not (more finds more
      *     of them, and hears more speech that isn't one as one)
      * @throws {TypeError} The phrases aren't a list or a model, or a phrase isn't its words, or its words and their phones
      * @throws {Error} A phrase's word isn't in the word list (give its phones), or its phones aren't PHONES
@@ -136,7 +136,7 @@ export class PicoHear {
         const same = last !== null && last.sampleRate === sampleRate && last.audio.length === audio.length &&
             last.audio.every((sample, ix) => sample === audio[ix]);
         if (!same) {
-            const {frames, count} = logMel(sampleRate === SAMPLE_RATE ? audio : resample(audio, sampleRate));
+            const {frames, count} = logMel(sampleRate === SAMPLE_RATE ? audio : resample(audio, sampleRate), SILENCE);
             this.#last = {'audio': audio.slice(), sampleRate, 'logProbs': this.#hearer.logProbs(frames, count)};
         }
         return writtenText((expected ? this.#decoder : this.#general).decode(this.#last.logProbs).join(' '));

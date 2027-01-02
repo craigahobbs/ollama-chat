@@ -5,8 +5,9 @@
 
 // The network: log-mel frames (every 10 ms) to phone log-probabilities (every 20 ms), as train/src/picohear_train/model.py
 // computes them, its batch norms folded into the convolutions (train/src/picohear_train/export.py) - a strided
-// convolution, residual blocks of a dilated depthwise convolution and a pointwise one, then the phone scores. Each
-// layer's frames are its own (time-major: a frame's channels together); past the utterance's ends are zeros.
+// convolution, residual blocks of a dilated depthwise convolution and a pointwise one, each channel scaled by what the
+// utterance's average says (squeeze-and-excitation), then the phone scores. Each layer's frames are its own (time-major:
+// a frame's channels together); past the utterance's ends are zeros.
 
 import {BANDS} from './features.js';
 
@@ -100,6 +101,23 @@ function dequantize(packed, scales, bits, shape) {
 }
 
 
+// The activations - SiLU, and the sigmoid
+const silu = (value) => value / (1 + Math.exp(-value));
+const sigmoid = (value) => 1 / (1 + Math.exp(-value));
+
+
+// A dense layer's outputs - its weights [out][in], and its biases
+function dense({weights, biases}, inputs) {
+    return biases.map((bias, out) => {
+        let sum = bias;
+        for (let ix = 0; ix < inputs.length; ix += 1) {
+            sum += inputs[ix] * weights[out * inputs.length + ix];
+        }
+        return sum;
+    });
+}
+
+
 // The frames of a pointwise convolution's tile
 const TILE = 4;
 
@@ -173,13 +191,25 @@ export class Hearer {
         }
         this.inputBias = tensor('input.bias', channels).data;
 
-        // The blocks: depthwise weights [channel][tap] as [tap][channel], pointwise [out][in] as [in][out]
-        this.blocks = this.dilations.map((dilation, ix) => ({
-            dilation,
-            'depthwise': transpose(tensor(`blocks.${ix}.depthwise.weight`, channels, kernel).data, channels, kernel),
-            'pointwise': tensor(`blocks.${ix}.pointwise.weight`, channels, channels).data,
-            'bias': tensor(`blocks.${ix}.pointwise.bias`, channels).data
-        }));
+        // The blocks: depthwise weights [channel][tap] as [tap][channel], the others [out][in]
+        this.blocks = this.dilations.map((dilation, ix) => {
+            const depthwise = tensor(`blocks.${ix}.depthwise.weight`, channels, null);
+            const [, taps] = depthwise.shape;
+            const squeezeBias = tensor(`blocks.${ix}.squeeze.bias`, null);
+            const [squeezed] = squeezeBias.shape;
+            return {
+                dilation,
+                taps,
+                'depthwise': transpose(depthwise.data, channels, taps),
+                'pointwise': tensor(`blocks.${ix}.pointwise.weight`, channels, channels).data,
+                'bias': tensor(`blocks.${ix}.pointwise.bias`, channels).data,
+                'squeeze': {'weights': tensor(`blocks.${ix}.squeeze.weight`, squeezed, channels).data, 'biases': squeezeBias.data},
+                'excite': {
+                    'weights': tensor(`blocks.${ix}.excite.weight`, channels, squeezed).data,
+                    'biases': tensor(`blocks.${ix}.excite.bias`, channels).data
+                }
+            };
+        });
         [this.classes] = tensor('output.weight', null, channels).shape;
         this.output = transpose(tensors['output.weight'].data, this.classes, channels);
         this.outputBias = tensor('output.bias', this.classes).data;
@@ -194,11 +224,11 @@ export class Hearer {
      * @returns {Float32Array} Each output frame's class log-probabilities (outputs x classes - every 20 ms)
      */
     logProbs(frames, count) {
-        const {channels, kernel, classes} = this;
+        const {channels, kernel, classes, input} = this;
         const pad = (kernel - 1) >> 1;
         const outputs = count === 0 ? 0 : Math.floor((count - 1) / 2) + 1;
 
-        // The input convolution (stride 2), ReLU
+        // The input convolution (stride 2) - four bands at a time - and ReLU
         const hidden = new Float32Array(outputs * channels);
         for (let out = 0; out < outputs; out += 1) {
             const row = hidden.subarray(out * channels, (out + 1) * channels);
@@ -206,11 +236,14 @@ export class Hearer {
             for (let tap = 0; tap < kernel; tap += 1) {
                 const frame = 2 * out + tap - pad;
                 if (frame >= 0 && frame < count) {
-                    for (let band = 0; band < BANDS; band += 1) {
-                        const value = frames[frame * BANDS + band];
+                    for (let band = 0; band < BANDS; band += 4) {
+                        const [value0, value1, value2, value3] = frames.subarray(frame * BANDS + band, frame * BANDS + band + 4);
                         const weights = (tap * BANDS + band) * channels;
                         for (let channel = 0; channel < channels; channel += 1) {
-                            row[channel] += this.input[weights + channel] * value;
+                            row[channel] += input[weights + channel] * value0 +
+                                input[weights + channels + channel] * value1 +
+                                input[weights + 2 * channels + channel] * value2 +
+                                input[weights + 3 * channels + channel] * value3;
                         }
                     }
                 }
@@ -220,15 +253,19 @@ export class Hearer {
             }
         }
 
-        // The blocks: depthwise (dilated) over all the frames, then pointwise, ReLU, and the residual - TILE frames at a
-        // time, each pointwise weight read once per tile (mixed has TILE rows of zeros past the last frame)
+        // The blocks: depthwise (dilated) over all the frames; pointwise, TILE frames and two channels (they are even) at a
+        // time, so each weight and each frame's value is read once per tile (mixed and heard have TILE rows past the last
+        // frame); SiLU; and each channel, scaled by what the utterance's average says, added to the residual
         const mixed = new Float32Array((outputs + TILE) * channels);
-        for (const {dilation, depthwise, pointwise, bias} of this.blocks) {
+        const heard = new Float32Array((outputs + TILE) * channels);
+        for (const block of this.blocks) {
+            const {dilation, taps, depthwise, pointwise, bias} = block;
+            const blockPad = (taps - 1) >> 1;
             mixed.fill(0);
             for (let out = 0; out < outputs; out += 1) {
                 const row = out * channels;
-                for (let tap = 0; tap < kernel; tap += 1) {
-                    const frame = out + (tap - pad) * dilation;
+                for (let tap = 0; tap < taps; tap += 1) {
+                    const frame = out + (tap - blockPad) * dilation;
                     if (frame >= 0 && frame < outputs) {
                         const source = frame * channels;
                         const weights = tap * channels;
@@ -238,32 +275,55 @@ export class Hearer {
                     }
                 }
             }
-            for (let start = 0; start < outputs; start += TILE) {
-                const base = start * channels;
-                const tileCount = Math.min(TILE, outputs - start);
-                for (let target = 0; target < channels; target += 1) {
+            for (let base = 0; base < outputs * channels; base += TILE * channels) {
+                for (let target = 0; target < channels; target += 2) {
                     const weights = target * channels;
                     let sum0 = bias[target];
                     let sum1 = sum0;
                     let sum2 = sum0;
                     let sum3 = sum0;
+                    let next0 = bias[target + 1];
+                    let next1 = next0;
+                    let next2 = next0;
+                    let next3 = next0;
                     for (let channel = 0; channel < channels; channel += 1) {
                         const weight = pointwise[weights + channel];
-                        sum0 += weight * mixed[base + channel];
-                        sum1 += weight * mixed[base + channels + channel];
-                        sum2 += weight * mixed[base + 2 * channels + channel];
-                        sum3 += weight * mixed[base + 3 * channels + channel];
+                        const nextWeight = pointwise[weights + channels + channel];
+                        const mixed0 = mixed[base + channel];
+                        const mixed1 = mixed[base + channels + channel];
+                        const mixed2 = mixed[base + 2 * channels + channel];
+                        const mixed3 = mixed[base + 3 * channels + channel];
+                        sum0 += weight * mixed0;
+                        sum1 += weight * mixed1;
+                        sum2 += weight * mixed2;
+                        sum3 += weight * mixed3;
+                        next0 += nextWeight * mixed0;
+                        next1 += nextWeight * mixed1;
+                        next2 += nextWeight * mixed2;
+                        next3 += nextWeight * mixed3;
                     }
-                    hidden[base + target] += Math.max(0, sum0);
-                    if (tileCount > 1) {
-                        hidden[base + channels + target] += Math.max(0, sum1);
-                    }
-                    if (tileCount > 2) {
-                        hidden[base + 2 * channels + target] += Math.max(0, sum2);
-                    }
-                    if (tileCount > 3) {
-                        hidden[base + 3 * channels + target] += Math.max(0, sum3);
-                    }
+                    heard[base + target] = sum0;
+                    heard[base + channels + target] = sum1;
+                    heard[base + 2 * channels + target] = sum2;
+                    heard[base + 3 * channels + target] = sum3;
+                    heard[base + target + 1] = next0;
+                    heard[base + channels + target + 1] = next1;
+                    heard[base + 2 * channels + target + 1] = next2;
+                    heard[base + 3 * channels + target + 1] = next3;
+                }
+            }
+            const averages = new Float32Array(channels);
+            for (let row = 0; row < outputs * channels; row += channels) {
+                for (let channel = 0; channel < channels; channel += 1) {
+                    const value = silu(heard[row + channel]);
+                    heard[row + channel] = value;
+                    averages[channel] += value / outputs;
+                }
+            }
+            const scales = dense(block.excite, dense(block.squeeze, averages).map(silu)).map(sigmoid);
+            for (let row = 0; row < outputs * channels; row += channels) {
+                for (let channel = 0; channel < channels; channel += 1) {
+                    hidden[row + channel] += heard[row + channel] * scales[channel];
                 }
             }
         }

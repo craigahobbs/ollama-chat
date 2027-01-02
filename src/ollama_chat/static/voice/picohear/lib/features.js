@@ -12,6 +12,9 @@
 export const SAMPLE_RATE = 16000;
 /** The mel bands */
 export const BANDS = 80;
+/** The silence the package hears before an utterance (samples - 0.1 s): the network loses the first phone of speech that
+ * starts at the first sample */
+export const SILENCE = 1600;
 const WINDOW = 512;
 const HOP = 160;
 const BINS = WINDOW / 2 + 1;
@@ -88,21 +91,24 @@ function powerSpectrum(audio, offset, real, imag, power) {
  * The log-mel frames of 16 kHz audio - each band's mean over the utterance removed
  *
  * @param {Float32Array} audio - The samples, from -1 to 1
+ * @param {number} [silence=0] - Samples of silence to add before the audio (SILENCE, as the package hears)
  * @returns {{frames: Float32Array, count: number}} The frames (count x BANDS, frame-major) and their count
  * @throws {RangeError} A sample isn't a finite number (it would be in every band's mean)
  */
-export function logMel(audio) {
+export function logMel(audio, silence = 0) {
     for (let ix = 0; ix < audio.length; ix += 1) {
         if (!Number.isFinite(audio[ix])) {
             throw new RangeError(`PicoHear: the audio's sample ${ix} is ${audio[ix]}, not a finite number`);
         }
     }
-    const count = audio.length < WINDOW ? 0 : Math.floor((audio.length - WINDOW) / HOP) + 1;
+    const samples = new Float32Array(silence + audio.length);
+    samples.set(audio, silence);
+    const count = samples.length < WINDOW ? 0 : Math.floor((samples.length - WINDOW) / HOP) + 1;
     const frames = new Float32Array(count * BANDS);
     const means = new Float64Array(BANDS);
     const [real, imag, power] = [new Float64Array(WINDOW), new Float64Array(WINDOW), new Float64Array(BINS)];
     for (let frame = 0; frame < count; frame += 1) {
-        powerSpectrum(audio, frame * HOP, real, imag, power);
+        powerSpectrum(samples, frame * HOP, real, imag, power);
         for (let band = 0; band < BANDS; band += 1) {
             const {first, weights} = BANKS[band];
             let energy = 0;

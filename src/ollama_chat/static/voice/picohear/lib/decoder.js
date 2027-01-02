@@ -257,12 +257,12 @@ export class Decoder {
      *
      * @param {PhraseModel} model - The phrases' model (phraseModel's) - its pairs and triples with a word not in the word
      *     list are skipped
-     * @param {number} [weight] - The phrases' share of the mixture, from 0 up to (not including) 1 - by default 0.93 if
+     * @param {number} [weight] - The phrases' share of the mixture, from 0 up to (not including) 1 - by default 0.88 if
      *     the model has triples, 0.97 if not (chosen on commands-dev and the sites' dev cases: more finds more commands,
      *     and acts on more speech that isn't one - triples hold the phrases more closely, as more weight does)
      * @throws {RangeError} The weight isn't from 0 up to 1
      */
-    expect({pairs, triples = {'contexts': {}, 'distributions': []}}, weight = triples.distributions.length > 0 ? 0.93 : 0.97) {
+    expect({pairs, triples = {'contexts': {}, 'distributions': []}}, weight = triples.distributions.length > 0 ? 0.88 : 0.97) {
         if (typeof weight !== 'number' || !(weight >= 0 && weight < 1)) {
             throw new RangeError(`PicoHear: the phrases' weight is ${weight}, not from 0 up to 1`);
         }
@@ -357,14 +357,14 @@ export class Decoder {
      * @param {Float32Array} logProbs - Each frame's class log-probabilities (frames x 40: blank, then PHONES)
      * @param {Object} [options]
      * @param {number} [options.beam=64] - The hypotheses kept each frame
-     * @param {number} [options.lmWeight=0.8] - The language model's weight
+     * @param {number} [options.lmWeight=0.95] - The language model's weight
      * @param {number} [options.wordBonus=0] - A bonus for each word (more words, fewer merged)
      * @param {number} [options.threshold=-10] - A frame's phones less likely than this (log-probability) are skipped
-     * @param {number} [options.blankPenalty=1] - Subtracted from each frame's blank log-probability (the network says
+     * @param {number} [options.blankPenalty=1.75] - Subtracted from each frame's blank log-probability (the network says
      *     blank a little too readily)
      * @returns {string[]} The words
      */
-    decode(logProbs, {beam = 64, lmWeight = 0.8, wordBonus = 0, threshold = -10, blankPenalty = 1} = {}) {
+    decode(logProbs, {beam = 64, lmWeight = 0.95, wordBonus = 0, threshold = -10, blankPenalty = 1.75} = {}) {
         // The word histories, shared: each history's last word and its previous history (0 is none)
         const historyWord = [-1];
         const historyPrevious = [-1];
