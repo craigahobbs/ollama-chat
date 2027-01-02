@@ -28,7 +28,7 @@ classifiers = [
     "Topic :: Utilities"
 ]
 dependencies = [
-    "chisel >= 2.6.14, < 2.7.0",
+    "chisel >= 2.7.0, < 2.8.0",
     "urllib3 >= 2.5.0",
     "waitress >= 3.0.0"
 ]
