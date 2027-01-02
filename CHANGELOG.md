@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.4 (2027-01-02)
+
+- [dca728c](https://github.com/craigahobbs/ollama-chat/commit/dca728c) - Voice: PicoHear 1.2 and voice-commands 1.2 - the voice commands' dev cases 91.4% -> 93.3% correct \(8 voices\)
+
 ## 1.8.3 (2026-12-21)
 
 - [b325028](https://github.com/craigahobbs/ollama-chat/commit/b325028) - Voice: PicoHear 1.1 and voice-commands 1.1 - the phrase model's triples: the voice commands' dev cases 89.4% -> 91.4% correct \(8 voices\), the held-out 73.9% -> 76.7% \(28 voices\)
