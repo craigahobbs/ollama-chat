@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.5 (2027-01-02)
+
+- [51e4447](https://github.com/craigahobbs/ollama-chat/commit/51e4447) - chisel 2.7
+
 ## 1.8.4 (2027-01-02)
 
 - [dca728c](https://github.com/craigahobbs/ollama-chat/commit/dca728c) - Voice: PicoHear 1.2 and voice-commands 1.2 - the voice commands' dev cases 91.4% -> 93.3% correct \(8 voices\)
